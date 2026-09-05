@@ -5,6 +5,10 @@
 #   target|kind|projected source path|add flags|note
 # kind: unmanaged | edited | suspicious | versioned
 #
+# Noise filtering is driven by $HOME/.ignore (interpreted via fd): the top-level
+# entries .ignore hides are discovered dynamically, so the denylist never drifts.
+# A small residual_noise() filter catches junk .ignore doesn't express.
+#
 # Never prints file contents or secret values.
 
 set -uo pipefail
@@ -12,18 +16,43 @@ set -uo pipefail
 SRC="$(chezmoi source-path 2>/dev/null)"
 HOME_DIR="$HOME"
 
-# ---- classification helpers -------------------------------------------------
+# ---- .ignore-aware noise filter ---------------------------------------------
 
-noise() {
+top_segment() {
+  local p b
+  while IFS= read -r p; do
+    b="${p#"$HOME_DIR"/}"
+    b="${b%/}"
+    case "$b" in
+      */*) printf '%s\n' "${b%%/*}" ;;
+      *)   printf '%s\n' "$b" ;;
+    esac
+  done
+}
+
+# Top-level segments that $HOME/.ignore hides (via fd), discovered dynamically.
+IGNORED_TOP="$(comm -13 <(fd -H --max-depth 1 . "$HOME_DIR" 2>/dev/null | sort) \
+                        <(fd -H --no-ignore --max-depth 1 . "$HOME_DIR" 2>/dev/null | sort) \
+                | top_segment)"
+
+ignore_first_segment() {
+  local seg="${1%%/*}"
+  printf '%s\n' "$IGNORED_TOP" | grep -qxF "$seg"
+}
+
+# Residual junk .ignore doesn't cover (shell sessions, tool data, our own files).
+residual_noise() {
   case "$1" in
-    .DS_Store|.Trash|.CFUserTextEncoding)                return 0 ;;
-    .cache|.npm|.matplotlib|.ccache|.lesshst)            return 0 ;;
-    .docker|.vscode|.cursor|.copilot|.colima|.oh-my-zsh) return 0 ;;
-    .local|.config/chezmoi)                              return 0 ;;
-    .zcompdump*|*_history|*node_modules)                 return 0 ;;
-    .bash_sessions|.zsh_sessions|.viminfo)               return 0 ;;
-    .zshrc.pre-oh-my-zsh)                                return 0 ;;
-    Desktop|Documents|Downloads|Library|Movies|Music|Pictures|Public) return 0 ;;
+    .bash_sessions|.zsh_sessions)                     return 0 ;;
+    .colima|.docker|.copilot|.oh-my-zsh|.local)       return 0 ;;
+    .matplotlib|.viminfo|.lesshst)                    return 0 ;;
+    .bash_history|.zsh_history)                       return 0 ;;
+    .python_history|.tig_history|.CFUserTextEncoding) return 0 ;;
+    .zcompdump*|.zshrc.pre-oh-my-zsh)                 return 0 ;;
+    *node_modules*)                                   return 0 ;;
+    .gitignore|.git|.ignore)                          return 0 ;;
+    Desktop|Documents|Downloads|OneDrive|workspace)   return 0 ;;
+    .config/chezmoi|.config/test)                     return 0 ;;
   esac
   return 1
 }
@@ -65,35 +94,11 @@ derive_source() {
   printf '%s' "$out"
 }
 
-# ---- unmanaged candidates ---------------------------------------------------
+# ---- emit table --------------------------------------------------------------
 
-while IFS= read -r t || [ -n "$t" ]; do
-  [ -z "$t" ] && continue
-  # candidate scope: hidden entries (leading .) or ~/.config/<app>/... only
-  case "$t" in
-    .config/*|.*) : ;;
-    *) continue ;;
-  esac
-  noise "$t" && continue
-
-  abs="$HOME_DIR/$t"
-  base="$(basename "$t")"
-
-  # already-versioned directory (own git repo) -> note and skip as candidate
-  if [ -d "$abs" ] && [ -d "$abs/.git" ]; then
-    printf '%s|%s|%s|%s|%s\n' "$t" versioned "$(derive_source "$t")" "" "own git repo"
-    continue
-  fi
-
-  # suspicious filenames -> flag, never add silently
-  if reason="$(suspicious_reason "$t" "$base")"; then
-    printf '%s|%s|%s|%s|%s\n' "$t" suspicious "$(derive_source "$t")" "--encrypt" "$reason"
-    continue
-  fi
-
-  # content scan for credential-like patterns on regular files; name only
-  note=""
-  flags=""
+emit_unmanaged() {
+  local t="$1" abs="$2" note="" flags=""
+  # content scan for credential-like patterns (regular files only)
   if [ -f "$abs" ] && grep -IlE 'BEGIN [A-Z ]*PRIVATE KEY|ghp_|ghs_|glpat-|sk-[A-Za-z0-9]|AKIA|AIza' "$abs" >/dev/null 2>&1; then
     note="contains credential-like content"
     flags="--encrypt"
@@ -102,12 +107,33 @@ while IFS= read -r t || [ -n "$t" ]; do
     flags="${flags:+$flags }--recursive"
     note="${note:+$note }directory"
   fi
-
   printf '%s|%s|%s|%s|%s\n' "$t" unmanaged "$(derive_source "$t")" "$flags" "$note"
+}
+
+# unmanaged candidates
+while IFS= read -r t || [ -n "$t" ]; do
+  [ -z "$t" ] && continue
+  residual_noise "$t" && continue
+  ignore_first_segment "$t" && continue
+
+  abs="$HOME_DIR/$t"
+  base="$(basename "$t")"
+
+  # already-versioned directory (own git repo) -> note and skip
+  if [ -d "$abs" ] && [ -d "$abs/.git" ]; then
+    printf '%s|%s|%s|%s|%s\n' "$t" versioned "$(derive_source "$t")" "" "own git repo"
+    continue
+  fi
+
+  if reason="$(suspicious_reason "$t" "$base")"; then
+    printf '%s|%s|%s|%s|%s\n' "$t" suspicious "$(derive_source "$t")" "--encrypt" "$reason"
+    continue
+  fi
+
+  emit_unmanaged "$t" "$abs"
 done < <(chezmoi unmanaged 2>/dev/null)
 
-# ---- managed but edited (deployment-pending) ---------------------------------
-
+# managed but edited (deployment-pending)
 while IFS= read -r line; do
   [ -z "$line" ] && continue
   st="${line%% *}"
@@ -115,13 +141,14 @@ while IFS= read -r line; do
   case "$st" in
     '??'|'..'|"") continue ;;
   esac
+  residual_noise "$t" && continue
+  ignore_first_segment "$t" && continue
+
   abs="$HOME_DIR/$t"
   base="$(basename "$t")"
 
-  # edited files are already managed; get the real source path
   sp="$(chezmoi source-path "$abs" 2>/dev/null)"
   [ -z "$sp" ] && sp="$(derive_source "$t")"
-  # relativize against the source repo for readability
   case "$sp" in
     "$SRC/"*) sp="${sp#"$SRC"/}" ;;
   esac

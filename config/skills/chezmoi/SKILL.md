@@ -75,19 +75,21 @@ deployment-pending file appears in the scan and is selected.
 
 It classifies every entry mechanically and emits a table:
 
-    <target> | <kind: unmanaged|edited> | <projected source path> | <add flags>
+    <target> | <kind: unmanaged|edited|suspicious|versioned> | <projected source path> | <add flags>
 
 Candidate scope:
 - dotfiles directly in `$HOME` (entries starting with `.`)
 - `~/.config/<app>/...` entries
 
-Noise denylist (skip silently): `.DS_Store`, `.Trash`, `.CFUserTextEncoding`,
-caches (`.cache`, `.npm`, `.matplotlib`, `.ccache`, `.lesshst`, `.zcompdump*`),
-history/session files (`*_history`, `.bash_sessions`, `.zsh_sessions`,
-`.viminfo`, `.zshrc.pre-oh-my-zsh`), tool data (`.docker`, `.vscode`,
-`.cursor`, `.copilot`, `.colima`, `.oh-my-zsh`, `.config/chezmoi`, `.local`),
-non-config home entries (Desktop, Documents, Downloads, Library, Movies,
-Music, Pictures, Public, ...).
+Noise filtering is delegated to `$HOME/.ignore`, interpreted with `fd`: the
+scan derives the top-level segments `.ignore` hides and drops matching
+candidates, so the denylist never drifts (`fd -H` minus `fd -H --no-ignore`).
+A small residual denylist then catches junk `.ignore` doesn't express: shell
+sessions and history (`*_history`, `.bash_sessions`, `.zsh_sessions`,
+`.viminfo`, `.zshrc.pre-oh-my-zsh`), tool data (`.docker`, `.copilot`,
+`.colima`, `.matplotlib`, `.oh-my-zsh`, `.local`), stray `.config` dirs
+(`.config/chezmoi`, `.config/test`), and non-config home entries (Desktop,
+Documents, Downloads, OneDrive, workspace).
 
 Already-versioned: directories containing `.git` (e.g. `.config/nvim`) — skip
 with a note; they are managed by their own repo.

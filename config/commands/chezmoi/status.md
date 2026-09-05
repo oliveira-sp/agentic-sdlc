@@ -15,19 +15,37 @@ Run the read-only scan to get the current state:
 
 Also inspect the source repo git state (read-only):
 
-    SRC="$(chezmoi source-path)"; git -C "$SRC" status --short; git -C "$SRC" log --oneline -5
+SRC:
+!`bash chezmoi source-path; git -C "$SRC" status --short; git -C "$SRC" log --oneline -5`
 
 ## Present
 
-Summarize concisely:
+Render the scan rows grouped by kind, with a one-line summary first:
+
+**Summary:** N edited · N unmanaged · N suspicious · N versioned · N git-pending
+
+Then, per group (omit empty groups):
 
 - **edited** (deployment-pending) — your `$HOME` copy differs from source;
-  ready to capture with `/chezmoi/add`
-- **unmanaged** candidates — config files not yet in source
-- **suspicious** — flagged names + reasons only, never contents
-- **git-pending** — uncommitted source-repo changes (staged/unstaged split)
+  ready to capture with `/chezmoi/add`. Show target → source path, so the user
+  sees both sides.
+- **unmanaged** — not yet in source. Attach the proposed flags (`--recursive`
+  for dirs, `--encrypt` when flagged) so the choice is explicit.
+- **suspicious** — flagged names + reasons only, never contents. These are
+  excluded from silent capture and need `--encrypt` + confirmation.
+- **versioned** — directories with their own git repo; skip.
+- **git-pending** — uncommitted source-repo changes (staged/unstaged split).
+
+Present targets that appear in **both** git-pending and edited/unmanaged with a
+note: committing source changes does NOT deploy; capture the file separately.
 
 Then offer to open `/chezmoi/add` to capture a batch.
+
+## Noise note
+
+The scan already filters `$HOME` noise via `.ignore` (interpreted with `fd`)
+plus a small residual denylist for junk `.ignore` doesn't express. Do not
+re-list or re-suggest anything the scan already dropped.
 
 ## Constraints
 
