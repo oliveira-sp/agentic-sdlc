@@ -12,7 +12,7 @@ before exploring. For narrative docs, see `README.md` (what/install) and
 
 | Path | Role |
 |---|---|
-| `config/` | The installable **payload**. Maps 1:1 onto `~/.config/opencode` and ships to every machine via `make install`. Contains `skills/`, `commands/`, `bin/`. |
+| `config/` | The installable **payload**. Maps 1:1 onto `~/.config/opencode` and ships to every machine via `make install`. Contains `AGENTS.md` (global rules), `skills/`, `commands/`, `bin/`. |
 | `config/README.md` | Describes the payload and the install flow. |
 | `docs/` | Not installed. `architecture/framework.md` (architecture + ADs), `agents/{domain,issue-tracker}.md` (per-repo conventions the toolkit reads), `sdr-engineering-skills.md` / `srs-engineering-skills.md` (specs). |
 | `.opencode/` | Repo-local opencode bootstrap (`opencode.json`, runtime deps). Never synced by `make install`. |
@@ -40,12 +40,12 @@ model discipline becomes skills.
 
 ## Install / sync model
 
-`make install` runs `rsync -a --delete config/ $(CONFIG_DIR)/`, where
-`CONFIG_DIR` defaults to `$XDG_CONFIG_HOME/opencode`. Excluded and preserved
-locally: `opencode.jsonc`, `cli.json`, `service.json`, `node_modules/`,
-`package.json`, `package-lock.json`, `bun.lock`. `opencode.jsonc` (model
-selection, permission rules, MCP servers) is machine-local and managed via
-chezmoi — never edit it through this repo.
+`make install` runs `rsync -a config/ $(CONFIG_DIR)/`, where `CONFIG_DIR`
+defaults to `$XDG_CONFIG_HOME/opencode`. The sync is additive, so config-dir
+files absent from the payload are preserved: `opencode.jsonc`, `cli.json`,
+`service.json`, `node_modules/`, `package.json`, `package-lock.json`,
+`bun.lock`. `opencode.jsonc` (model selection, permission rules, MCP servers)
+is machine-local and managed via chezmoi — never edit it through this repo.
 
 ## Safety surface
 

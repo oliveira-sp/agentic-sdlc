@@ -6,6 +6,8 @@ at the repository root (`make install`). It maps 1:1 onto that directory.
 
 ## What's installed
 
+- **AGENTS.md** — global rules installed to the opencode config dir: the
+  session canary plus the code-comment conventions
 - **skills/** — behavior skills loaded as opencode skills (e.g. `chezmoi`,
   `commit`), plus the `chezmoi` scan script under `skills/chezmoi/scripts/`
 - **commands/** — custom slash commands, including the `/chezmoi/add` and
@@ -21,7 +23,8 @@ at the repository root (`make install`). It maps 1:1 onto that directory.
 
 `opencode.jsonc` (model selection, permission rules, MCP servers) is **not**
 part of this payload. It is managed per machine with chezmoi, so personal and
-work setups can differ. `make install` never touches it.
+work setups can differ. `make install` never touches it. `AGENTS.md`, by
+contrast, is part of this payload: global rules ship from this repo.
 
 `gcommit.env` (optional, same directory) is sourced by `bin/gcommit` for
 machine-local model selection. `GCOMMIT_AGENT` selects the agent (defaults to
