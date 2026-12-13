@@ -8,16 +8,18 @@ at the repository root (`make install`). It maps 1:1 onto that directory.
 
 - **AGENTS.md** — global rules installed to the opencode config dir: the
   session canary plus the code-comment conventions
-- **skills/** — behavior skills loaded as opencode skills (e.g. `chezmoi`,
-  `commit`), plus the `chezmoi` scan script under `skills/chezmoi/scripts/`
-- **commands/** — custom slash commands, including the `/chezmoi/add` and
-  `/chezmoi/status` workflow and `/handoff` for fresh continuation sessions
-- **bin/** — helper scripts: `gcommit`
+- **skills/** — behavior skills loaded as opencode skills: `glab`, `tdd`,
+  `handoff`, `grilling`, and `commit` (shared message rules plus the
+  `commit-context.sh` snapshot script)
 - **agents/** — shared agent behavior; `commit.md` has no model or variant
   setting; `build.md` overrides the built-in `build` agent to implement like a
   human developer — TDD-preferred work in logical units with one small commit
   per unit. It orchestrates the `tdd` and `commit` skills by name and carries
-  no message rules of its own, so it stays repo-agnostic and drift-free
+  no message rules of its own, so it stays repo-agnostic and drift-free;
+  `gitlab-context.md` is a deny-by-default read-only subagent for GitLab reads
+- **bin/** — helper scripts: `gcommit`
+- **commands/** — the command surface is being rebuilt; each command is added
+  here as it lands
 
 ## Machine-local config
 
@@ -61,39 +63,24 @@ The sync never deletes, so the file is preserved across `make install`.
 
 1. Clone the repo and run `make install` (or `make dry-run` to preview).
 
-## Commit workflows
+## Commit tooling
 
-- **`/commit`** selects the `commit` agent and its configured model/variant,
-  inserts `skills/commit/commit-prompt.md` directly into its prompt with a shell
-  `cat` block, and runs `commit-context.sh` in another shell block to embed the
-  current repo's snapshot. Its self-contained workflow proposes a message and
-  offers **commit / edit / cancel**. After confirmation, it verifies the staged
-  diff and creates the commit. It does not load skills or stage changes.
-- **Commit skill** supports conversational requests and agentic handoffs. It
-  defaults to the current staged changes, stages additional changes only when
-  explicitly scoped, and proposes a message. It reuses the supplied snapshot
-  when current, or gathers one after staging or switching target repositories.
-  It creates the commit only after user confirmation. Direct skill invocation
-  reads the same shared message rules.
-- **`gcommit [context...]`** reads the shared prompt file directly, adds the
-   staged snapshot and optional context, and requests message-generation-only mode
-   with one `<commit_message>` envelope.
-  It does not invoke a slash command or load the skill. The script then runs
-  `git commit --edit -F -` so the user reviews the message in Git's editor.
+`gcommit [context...]` is the interactive helper for the person committing. It
+reads the shared prompt file directly, adds the staged snapshot and optional
+context, and requests message-generation-only mode with one `<commit_message>`
+envelope. It validates the response, retries with the rejection reason, and
+then runs `git commit --edit -F -` so the message is reviewed in Git's editor.
 
-The shared prompt has no YAML frontmatter. Message-writing rules live there.
-`/commit` owns its staged-only confirmation workflow; the skill also supports
-explicitly scoped staging for agentic workflows. `gcommit` supplies a
-envelope parsing, validation, and corrective retries, and leaves review to Git's
-editor. `agents/commit.md` defines the generation-only XML envelope behavior;
-interactive `/commit` requests retain their proposal and confirmation workflow.
+The `commit` skill supports agentic workflows, including the `build` agent. It
+defaults to changes already staged, stages additional changes only when
+explicitly scoped, proposes a Conventional Commit, and creates it only after
+user confirmation. It gathers a fresh snapshot after staging and never commits
+without explicit confirmation.
 
-Both entry points use the same shared `commit` agent by default. Configure
-its desired `provider/model#variant` per machine in
-`opencode.jsonc`. `/commit` needs shell permission to refresh the snapshot and
-execute the approved Git commit; a blanket deny-all agent rule blocks those
-steps. Neither entry point loads skills. Use the commit skill from a
-tool-capable agent for conversational staging-and-confirmation workflows.
+Both entry points use the same shared `commit` agent by default. Configure its
+desired `provider/model#variant` per machine in `opencode.jsonc`. `gcommit`
+needs shell permission to refresh the snapshot and run Git; a blanket deny-all
+agent rule blocks those steps. Neither entry point loads skills.
 
 The shared Markdown agent supplies the system prompt without pinning a model or
 variant. Keep those machine-specific settings in `opencode.jsonc`, managed by
@@ -105,9 +92,18 @@ Run the isolated script tests from the repository root with
 `python3 scripts/test-gcommit.py`. They mock OpenCode and Git, including the
 commit command, and do not contact a provider or create real commits.
 
-`/commit-propose` has been retired. Because `make install` is additive, remove
-any old installed command file once after updating:
+## Retired payload files
+
+`make install` is additive, so files removed from `config/` stay installed.
+Remove them once after updating:
 
 ```sh
-rm -- "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/commands/commit-propose.md"
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+rm -- "$cfg/commands/commit.md" \
+      "$cfg/commands/handoff.md" \
+      "$cfg/commands/project-discover.md" \
+      "$cfg/commands/chezmoi/add.md" \
+      "$cfg/commands/chezmoi/status.md" \
+      "$cfg/commands/commit-propose.md"
+rm -r -- "$cfg/skills/chezmoi" "$cfg/skills/code-review"
 ```

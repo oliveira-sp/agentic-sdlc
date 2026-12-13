@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Prepare explicitly scoped changes, propose a Conventional Commit, and commit after user confirmation. Use when asked to commit, or when a workflow (e.g. /chezmoi/add) hands off to commit.
+description: Prepare explicitly scoped changes, propose a Conventional Commit, and commit after user confirmation. Use when asked to commit, or when a workflow hands off to commit.
 compatibility: opencode
 ---
 
@@ -9,7 +9,7 @@ Prepare and propose a Conventional Commit, then create it after user confirmatio
 ## Determine scope and stage
 
 - Determine the target repository from the request or workflow handoff. Default
-  to the current repo; for chezmoi handoffs, use `chezmoi source-path`.
+  to the current repo.
 - Default to changes already staged. Do not stage additional changes unless
   the user or handing-off workflow explicitly identifies the intended files
   or changes. Ask for clarification when that scope is ambiguous.
@@ -33,8 +33,7 @@ pre-staging snapshot after changing the index:
     bash "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills/commit/scripts/commit-context.sh" [DIR]
 
 - Omit arguments to target the current repo (cwd).
-- Pass an explicit `DIR` for any other target repo (for dotfiles flows, pass
-  the chezmoi source path, e.g. `$(chezmoi source-path)`).
+- Pass an explicit `DIR` for any other target repo.
 - Prefer the script's output over ad-hoc `git` calls. If it errors (`ERROR:
   not a git repository`), stop and surface the error.
 

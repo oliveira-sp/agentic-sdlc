@@ -29,15 +29,14 @@ not a contract between phases.
 A skill is a directory of instructions that opens one capability. It names
 what it does and when to trigger it:
 
-- `code-review` — reviews changes since a fixed point along two axes:
-  *Standards* (repo coding standards) and *Spec* (the originating issue/spec).
-  Runs both axes in parallel subagents and reports side by side.
+- `glab` — GitLab work through the `glab` CLI, plus the writing guide for
+  titles, descriptions, and comments.
 - `tdd` — red-green-refactor, plus integration tests.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
   question at a time (most-unblocking first).
-- `chezmoi` — the chezmoi CLI for dotfiles: path mapping, status semantics, add
-  flags, and the `add`/`status` workflows.
+- `commit` — the shared commit-message rules, the staged snapshot script, and
+  the propose-confirm-commit workflow.
 
 Skills are the primitive; commands are how they get invoked in a workflow.
 
@@ -46,33 +45,22 @@ Skills are the primitive; commands are how they get invoked in a workflow.
 A command encodes a workflow as a prompt with `$ARGUMENTS` for input. Commands
 are tools to invoke when useful, not stages that must be passed through.
 
-| Command | Purpose |
-|---|---|
-| `commit` | Generate, review, and create a Conventional Commit from staged changes |
-| `project-discover` | Generate/refresh `docs/project-context.md` for a repository |
-| `to-spec` | Synthesize the conversation into a spec and publish as a `ready-for-agent` issue |
-| `to-tickets` | Break a plan/spec into blocking tracer-bullet tickets, published in dependency order |
-| `chezmoi/add` | Discover unmanaged config and add the selected files |
-| `chezmoi/status` | Read-only overview: unmanaged candidates, edited-in-place files, and source-repo git status |
-
-### Shaped workflows
-
-- **Ideation to tickets** — `to-spec` → `to-tickets`. Both publish through
-  `glab`, following the `glab` skill.
-- **Dotfiles** — `chezmoi/status` → `chezmoi/add` → `commit`. Scans run inline
-  in the command via a read-only script.
-- **Review** — the `code-review` skill, run against a branch, PR, or tag.
+The command surface is being rebuilt one command at a time. Each command lands
+with its own documentation here.
 
 ## Agents
 
 Most work uses the `build`, `plan`, and `explore` agents. The payload ships
-two agent definitions:
+three agent definitions:
 
 - `build` — overrides the built-in implementation agent to work like a human
   developer: TDD-preferred (loading the `tdd` skill for any testable change),
   organized in logical units, with one small commit per unit created through
   the `commit` skill rather than one big commit at the end. The prompt
   references skills by name only, so it behaves the same in any repository.
+- `commit` — generates commit messages from the shared rules and a staged
+  snapshot, either as a single `<commit_message>` envelope or through an
+  interactive propose-confirm workflow. It pins no model or variant.
 - `gitlab-context` — gathers GitLab context (issues, merge requests,
   pipelines, releases, labels) through `glab` and reports it back. Its
   permission set is deny-all by default, opened only to read-only `glab`
@@ -94,7 +82,7 @@ from this repo), permission rules gate the dangerous surface:
   `git clean*` are **denied** — the agent cannot discard or push work.
 - `git commit*` and `rm -rf*` are **ask** — require explicit per-action
   approval.
-- The `commit` command itself always confirms before committing.
+- The `commit` skill always confirms before committing.
 
 The framework may stage, propose commit messages, and prepare change sets, but
 committing and pushing are human decisions. Checkpoint commits made by the

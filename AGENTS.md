@@ -12,9 +12,9 @@ before exploring. For narrative docs, see `README.md` (what/install) and
 
 | Path | Role |
 |---|---|
-| `config/` | The installable **payload**. Maps 1:1 onto `~/.config/opencode` and ships to every machine via `make install`. Contains `AGENTS.md` (global rules), `skills/`, `commands/`, `bin/`. |
+| `config/` | The installable **payload**. Maps 1:1 onto `~/.config/opencode` and ships to every machine via `make install`. Contains `AGENTS.md` (global rules), `skills/`, `agents/`, `bin/`. |
 | `config/README.md` | Describes the payload and the install flow. |
-| `docs/` | Not installed. `architecture/framework.md` (architecture + ADs), `agents/{domain,issue-tracker}.md` (per-repo conventions the toolkit reads), `sdr-engineering-skills.md` / `srs-engineering-skills.md` (specs). |
+| `docs/` | Not installed. `architecture/framework.md` (architecture + decisions). |
 | `.opencode/` | Repo-local opencode bootstrap (`opencode.json`, runtime deps). Never synced by `make install`. |
 | `Makefile` | `make install` / `make dry-run` — syncs `config/` into the global config dir. |
 
@@ -32,11 +32,10 @@ before exploring. For narrative docs, see `README.md` (what/install) and
 - **Human-controlled.** Commits, pushes, and merges stay under explicit
   approval, enforced in machine-local `opencode.jsonc`, not by convention.
 
-**Skill-vs-command rule** (from `docs/sdr-engineering-skills.md`): a **skill**
-is description-driven guidance the model can reach for (model-invokable, and
-often user-invokable too); a **command** is a user-triggered `/name` workflow
-whose body is its prompt template. User-triggered flows become commands;
-model discipline becomes skills.
+**Skill-vs-command rule:** a **skill** is description-driven guidance the model
+can reach for (model-invokable, and often user-invokable too); a **command** is
+a user-triggered `/name` workflow whose body is its prompt template.
+User-triggered flows become commands; model discipline becomes skills.
 
 ## Install / sync model
 
@@ -54,36 +53,17 @@ Machine-local `opencode.jsonc` permission rules gate the dangerous surface:
 - `git push*`, `git reset --hard*`, `git restore*`, `git checkout --*`,
   `git clean*` are **denied**.
 - `git commit*` and `rm -rf*` are **ask** — explicit per-action approval.
-- The `commit` command always confirms before committing.
+- The `commit` skill always confirms before committing.
 
 Stage and propose freely, but committing and pushing are human decisions.
-
-## Implemented vs aspirational
-
-The following are referenced in `README.md` and `docs/architecture/framework.md`
-but are **not implemented** (no files exist): `config/agents/` (the
-`chezmoi-commit-prep` / `chezmoi-discover` subagents), `setup-engineering`,
-`chezmoi/audit`, `chezmoi/stage`. Do not assume they exist or that
-`docs/agents/*.md` has been scaffolded into a consuming repo.
-
-Implemented today: skills `chezmoi`, `code-review`, `commit`, `grill-me`,
-`grilling`, `handoff`, `tdd`; commands `commit`, `commit-propose`,
-`project-discover`, `to-spec`, `to-tickets`, `chezmoi/add`, `chezmoi/status`;
-helper `config/bin/gcommit`.
 
 ## Glossary
 
 - **Tracer bullet** — a thin vertical slice through the system, chosen to
   de-risk and prove the wiring.
-- **`ready-for-agent`** — the GitLab label applied to issues published for
-  agent consumption (`to-spec`, `to-tickets`).
-- **Blocking edge** — expressed as `glab issue link --link-type blocks`, or a
-  `Blocked by: #<n>` fallback line when linking is unavailable.
-- **`docs/agents/domain.md`** — per-repo convention: agents read root
-  `CONTEXT.md` (or `CONTEXT-MAP.md`) and `docs/adr/` before exploring; absent
-  files are skipped silently.
-- **`docs/agents/issue-tracker.md`** — per-repo tracker conventions
-  (GitLab via `glab` by default); commands read it at runtime.
+- **Blocking edge** — a hard dependency between two tickets, expressed as a
+  `blocks` issue link, or as a `Blocked by: #<n>` line when linking is
+  unavailable.
 
 ## Verifying changes
 

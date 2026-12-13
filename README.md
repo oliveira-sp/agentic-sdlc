@@ -12,16 +12,17 @@ checkpoints enforced in configuration.
 Behavior lives in composable skills, not a roster of specialized roles. Each
 skill bundles instructions for one capability and the triggers that fire it:
 
-- `code-review` — review changes along two axes (Standards + Spec)
+- `glab` — GitLab work through the `glab` CLI: issues, merge requests, pipelines
 - `tdd` — red-green-refactor and integration-test workflows
 - `handoff` — compact a conversation into a handoff document
 - `grilling` — stress-test a plan or decision, one question at a time
-- `chezmoi` — dotfiles management via the chezmoi CLI
+- `commit` — prepare a scoped Conventional Commit and confirm before committing
 
 ### Command-driven
 
 Workflows are encoded as reusable slash commands: tools you invoke when useful,
-not stages you must pass through. They stay consistent, auditable, and per-repo.
+not stages you must pass through. They stay consistent and auditable across
+sessions.
 
 ### Minimal, read-only agents
 
@@ -45,9 +46,8 @@ the global opencode config directory (`~/.config/opencode`).
 
 | Piece | Contents |
 |---|---|
-| **Skills** | `config/skills/` — `commit`, `chezmoi`, `code-review`, `glab`, `grilling`, `handoff`, `tdd` |
-| **Commands** | `config/commands/` — `commit`, `handoff`, `project-discover`, `to-spec`, `to-tickets`, `chezmoi/add`, `chezmoi/status` |
-| **Agents** | `config/agents/` — `build` (override: human-style implementation — TDD-preferred, one commit per logical unit), `gitlab-context` (read-only subagent that fetches GitLab context via `glab`) |
+| **Skills** | `config/skills/` — `commit`, `glab`, `grilling`, `handoff`, `tdd` |
+| **Agents** | `config/agents/` — `build` (override: human-style implementation), `commit` (message generation), `gitlab-context` (read-only GitLab context) |
 | **Bin** | `config/bin/` — helper scripts (`gcommit`) |
 
 Repo documentation (not installed) lives at the top-level `docs/`:
@@ -68,14 +68,15 @@ make status      # list payload files that differ or are not installed
 make diff        # show line-by-line differences for payload files
 ```
 
-This runs `rsync -a config/ "$(CONFIG_DIR)/"`, where `CONFIG_DIR`
-defaults to `$XDG_CONFIG_HOME/opencode` (falling back to `~/.config/opencode`).
+This runs `rsync -a config/ "$(CONFIG_DIR)/"`, where `CONFIG_DIR` defaults to
+`$XDG_CONFIG_HOME/opencode` (falling back to `~/.config/opencode`).
 The sync is additive: it copies and overwrites payload files but never
 deletes, so machine-local files that live alongside the installed content
 (`opencode.jsonc`, `cli.json`, `service.json`, `node_modules/`,
 `package.json`, `package-lock.json`, `gcommit.env`) are left untouched.
 `opencode.jsonc` belongs to chezmoi. Files removed from `config/` remain in
-the installed directory until deleted manually.
+the installed directory until deleted manually; `config/README.md` lists the
+files retired so far.
 
 `status` and `diff` are read-only viewers that compare files in the repository
 payload against their installed counterparts. `diff` pages interactive output
@@ -89,39 +90,11 @@ with `diff --git` headers and `a/` / `b/` paths. The installed files are the
 baseline (`a/`); repository payload files are the proposed result (`b/`), so
 added lines show what `make install` would apply.
 
-## Shaped workflows
-
-The commands compose into a few well-worn chains:
-
-- **Ideation to tickets** — `to-spec` publishes a spec as a `ready-for-agent`
-  issue; `to-tickets` breaks it into blocking tracer-bullet tickets in
-  dependency order.
-- **Dotfiles** — `chezmoi/status` (read-only overview of edited, unmanaged,
-  and git-pending files) → `chezmoi/add` (capture the selected files) →
-  `commit`.
-- **Review** — the `code-review` skill reviews a fixed point along Standards
-  and Spec axes with parallel subagents.
-- **Fresh context** — `/handoff [next-session focus]` writes a unique temporary
-  handoff document and preloads a new `Handoff: <topic>` session in the same
-  working directory. Select it through `/sessions` (or your session-menu
-  shortcut), then send the next instruction. The new session stays idle until
-  then. Requires OpenCode V2, `jq`, and a tool-capable agent; no plugin or
-  machine-local configuration changes are needed. The handoff skill remains
-  document-only when invoked separately.
-
-GitLab-backed commands and skills talk to the tracker directly through
-`glab`, following the `glab` skill.
-
 ## Status
 
-Early development. The skills, commands, and agents above are implemented and
-used daily; the framework around them is intentionally light.
-
-## Roadmap
-
-- Multi-context domain docs (beyond single-context)
-- Optional role prompts (product, planner) as thin command wrappers rather than
-  a required agent roster
+Early development. The skills, agents, and `gcommit` helper are implemented and
+used daily. The command surface is being rebuilt one command at a time, and
+this file documents only what exists.
 
 ## License
 
