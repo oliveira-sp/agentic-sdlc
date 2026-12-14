@@ -13,7 +13,13 @@ those with `glab` instead of fetching the page.
 
 Discover exact commands instead of guessing: run `glab --help` for command
 groups, then `glab <group> --help` and `glab <group> <sub> --help` before
-using any command or flag.
+using any command or flag. Do this once per command per session, not per
+call. Flags and subcommands come only from `--help` output — never from
+memory; a remembered flag that is not listed does not exist.
+
+For command syntax, note-body piping, and `glab api` field semantics, read
+glab's bundled skill: `glab skills get glab` — it matches the running
+binary's version.
 
 Use a dedicated subcommand whenever one exists. `glab api` is a last resort:
 use it only when no subcommand covers the task, and state the endpoint and
@@ -61,6 +67,20 @@ expand the scope of the requested change.
 - Avoid `glab ci view`: it mutates jobs interactively; use non-interactive reads.
 - `glab work-items` supports fewer edits than `glab issue`; check its help first.
 - glab 1.113.0 has no `glab mr commits`; use local git history or an API GET.
+- glab 1.113.0 has no `glab api --jq` (pipe to `jq`), no `glab repo view
+  --raw`, and no `glab group`: list a group's projects with
+  `glab api "groups/<path>/projects?per_page=100"`.
+- 401/403 from `glab api` usually means wrong host or missing token scope,
+  not a bad endpoint. The default host is `glab config get host`
+  (`gesrv46.secheron.net` here); do not pass `--hostname gitlab.com` unless
+  a token exists for it.
+- Never read tokens from glab's config (`~/.config/glab-cli/config.yml`) or
+  shell-export them for curl/HTTP. If no subcommand and no read-only
+  `glab api` GET covers the task, state the gap and stop.
 
-Prefer the current repository unless the user specifies another. Honor bash
-permission prompts; never use wrappers or API calls to bypass them.
+Prefer the current repository unless the user specifies another. When the
+target differs from the cwd repo, pass `-R group/namespace/repo` — without
+it glab silently uses the cwd project. For a pasted GitLab URL, extract the
+repo path and record ID and call `-R <repo> <id>`; do not pass raw URLs
+where an ID is expected. Honor bash permission prompts; never use wrappers
+or API calls to bypass them.
