@@ -15,7 +15,11 @@ Discover exact commands instead of guessing: run `glab --help` for command
 groups, then `glab <group> --help` and `glab <group> <sub> --help` before
 using any command or flag. Do this once per command per session, not per
 call. Flags and subcommands come only from `--help` output — never from
-memory; a remembered flag that is not listed does not exist.
+memory; a remembered flag that is not listed does not exist. Read the whole
+`--help`, including `FLAGS`: it comes last, after the description, so
+`--help | head -N` hides exactly what you need to pick flags. If a command
+prints its group's description instead of results, the subcommand does not
+exist — glab shows the parent's help rather than failing.
 
 For command syntax, note-body piping, and `glab api` field semantics, read
 glab's bundled skill: `glab skills get glab` — it matches the running
@@ -40,7 +44,8 @@ expand the scope of the requested change.
 
 - Repos and projects: `glab repo` (list, view, search, contributors)
 - Issues: `glab issue list|view|create|update|note|close|reopen|link`
-- Other work items, incl. epics: `glab work-items` (EXPERIMENTAL)
+- Other work items, incl. epics: `glab work-items create|list|update|delete`
+  (EXPERIMENTAL; no `view` — read with `glab issue view`)
 - Merge requests: `glab mr list|view|diff|note|approve|revoke`
 - CI/CD: `glab ci list|status|get|trace`, `glab job`
 - Metadata: `glab label`, `glab milestone`, `glab iteration`, `glab user`, `glab todo`
@@ -65,7 +70,17 @@ expand the scope of the requested change.
 - Never request secrets: avoid `glab auth status --show-token` and
   `glab ci get --with-variables`.
 - Avoid `glab ci view`: it mutates jobs interactively; use non-interactive reads.
-- `glab work-items` supports fewer edits than `glab issue`; check its help first.
+- `glab work-items` diverges from `glab issue`: no `view`, no `-A`/`--all`
+  (use `--state all`), and the REST path `projects/:id/work_items/:iid` 404s
+  on this GitLab — read with `glab issue view` or GraphQL.
+- Sibling commands do not share flags; take each command's flags from its own
+  `--help`.
+- `--jq` requires `--output json`; `glab api` has no `--jq` at all (pipe to
+  `jq`).
+- Print `--output json` once before parsing it: `work-items list` returns
+  `{"data":[…]}` with string `iid` and `workItemType.name`. Never
+  `2>/dev/null` a read whose failure you need — an empty parse is not an
+  empty result.
 - glab 1.113.0 has no `glab mr commits`; use local git history or an API GET.
 - glab 1.113.0 has no `glab api --jq` (pipe to `jq`), no `glab repo view
   --raw`, and no `glab group`: list a group's projects with
