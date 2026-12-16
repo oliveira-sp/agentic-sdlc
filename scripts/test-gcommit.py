@@ -239,6 +239,11 @@ sys.exit(response.get("status", 0))
         args = json.loads((self.root / "runs.jsonl").read_text())
         self.assertEqual(args[args.index("--model") + 1], "mock/model#instruct")
 
+    def test_run_is_archived(self):
+        self.assert_committed(self.run_script([{"text": VALID}]))
+        args = json.loads((self.root / "runs.jsonl").read_text())
+        self.assertIn("--archived", args)
+
 
 if __name__ == "__main__":
     unittest.main()

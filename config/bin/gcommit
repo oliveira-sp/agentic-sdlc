@@ -173,9 +173,9 @@ extract_message() {
 
 generate_message() {
   if [[ "$debug" == 1 ]]; then
-    opencode run --title "gcommit" --agent "$agent" "${model_args[@]}" "$attempt_prompt"
+    opencode run --archived --title "gcommit" --agent "$agent" "${model_args[@]}" "$attempt_prompt"
   else
-    opencode run --title "gcommit" --agent "$agent" "${model_args[@]}" "$attempt_prompt" 2>/dev/null
+    opencode run --archived --title "gcommit" --agent "$agent" "${model_args[@]}" "$attempt_prompt" 2>/dev/null
   fi
 }
 
