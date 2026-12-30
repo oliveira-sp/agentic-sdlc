@@ -68,6 +68,4 @@ Stage and propose freely, but committing and pushing are human decisions.
 ## Verifying changes
 
 - `make dry-run` previews the payload sync without touching anything.
-- OpenCode V2 applies `AGENTS.md` edits on the next prompt and reloads skill,
-  command, and config changes without restarting; run `opencode reload` if a
-  running session still shows stale config.
+- OpenCode V2 applies `AGENTS.md` edits on the next prompt and reloads skill, command, and config changes without restarting; run `opencode reload` if a running session still shows stale config.

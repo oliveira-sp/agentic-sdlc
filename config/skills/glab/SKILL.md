@@ -31,9 +31,7 @@ why no subcommand fit.
 
 ## Writing for GitLab
 
-For notes and comments on GitLab issues, work items, and MRs, load and follow
-the `gitlab-notes` skill for writing guidance. This does not authorize
-publishing; follow this skill's command-discovery and approval rules.
+For notes and comments on GitLab issues, work items, and MRs, load and follow the `gitlab-notes` skill for writing guidance. This does not authorize publishing; follow this skill's command-discovery and approval rules.
 
 ## Command map
 
