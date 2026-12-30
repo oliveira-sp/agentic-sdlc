@@ -8,7 +8,8 @@ at the repository root (`make install`). It maps 1:1 onto that directory.
 
 - **AGENTS.md** — global rules installed to the opencode config dir: the
   session canary plus the code-comment conventions
-- **skills/** — behavior skills loaded as opencode skills: `glab`, `tdd`,
+- **skills/** — behavior skills loaded as opencode skills: `glab`,
+  `gitlab-notes` (note-writing rules for GitLab issues and MRs), `tdd`,
   `handoff`, `grilling`, and `commit` (shared message rules plus the
   `commit-context.sh` snapshot script)
 - **agents/** — shared agent behavior; `commit.md` has no model or variant
@@ -104,6 +105,7 @@ rm -- "$cfg/commands/commit.md" \
       "$cfg/commands/project-discover.md" \
       "$cfg/commands/chezmoi/add.md" \
       "$cfg/commands/chezmoi/status.md" \
-      "$cfg/commands/commit-propose.md"
+      "$cfg/commands/commit-propose.md" \
+      "$cfg/skills/glab/writing.md"
 rm -r -- "$cfg/skills/chezmoi" "$cfg/skills/code-review"
 ```

@@ -29,8 +29,10 @@ not a contract between phases.
 A skill is a directory of instructions that opens one capability. It names
 what it does and when to trigger it:
 
-- `glab` — GitLab work through the `glab` CLI, plus the writing guide for
-  titles, descriptions, and comments.
+- `glab` — GitLab work through the `glab` CLI and its command/safety guidance.
+- `gitlab-notes` — note-writing rules for GitLab issues, work items, and merge
+  requests (spines, voice, size-scaled rendering); descriptions belong to
+  project/group templates.
 - `tdd` — red-green-refactor, plus integration tests.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
@@ -94,8 +96,9 @@ execution.
 
 The `config/` payload ships all machinery (installed via `make install` into
 the global opencode config dir). GitLab-backed commands and skills talk to
-the tracker directly through `glab`, following the `glab` skill; consuming
-repos need no additional configuration files.
+the tracker directly through `glab`, following the `glab` skill; `gitlab-notes`
+also guides notes drafted outside `glab`. Consuming repos need no additional
+configuration files.
 
 ## Architectural Decisions
 
