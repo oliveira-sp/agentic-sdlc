@@ -17,3 +17,12 @@
   commented-out code behind.
 - A project's own instructions (`AGENTS.md`, `CONTEXT.md`, house style)
   override this rule when they ask for more comments.
+
+## Markdown line wrapping
+
+- Do not hard-wrap prose at a fixed column. Break at sentence boundaries when
+  line breaks help diffs, or let paragraphs run on; arbitrary newlines add
+  tokens and emit structural noise without adding meaning.
+- Never wrap URLs, inline links, tables, fenced code, or frontmatter. Indent
+  continuation lines inside lists and blockquotes.
+- A project's formatter config or house style overrides this rule.
