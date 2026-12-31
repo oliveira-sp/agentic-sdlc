@@ -13,6 +13,7 @@ Behavior lives in composable skills, not a roster of specialized roles. Each
 skill bundles instructions for one capability and the triggers that fire it:
 
 - `glab` — GitLab work through the `glab` CLI: issues, merge requests, pipelines
+- `gitlab-notes` — writing rules for notes and comments on GitLab issues and MRs
 - `tdd` — red-green-refactor and integration-test workflows
 - `handoff` — compact a conversation into a handoff document
 - `grilling` — stress-test a plan or decision, one question at a time
@@ -46,7 +47,7 @@ the global opencode config directory (`~/.config/opencode`).
 
 | Piece | Contents |
 |---|---|
-| **Skills** | `config/skills/` — `commit`, `glab`, `grilling`, `handoff`, `tdd` |
+| **Skills** | `config/skills/` — `commit`, `glab`, `gitlab-notes`, `grilling`, `handoff`, `tdd` |
 | **Agents** | `config/agents/` — `build` (override: human-style implementation), `commit` (message generation), `gitlab-context` (read-only GitLab context) |
 | **Bin** | `config/bin/` — helper scripts (`gcommit`) |
 

@@ -31,14 +31,7 @@ why no subcommand fit.
 
 ## Writing for GitLab
 
-Before drafting, creating, or editing GitLab text, read and follow
-[writing.md](writing.md). This applies to titles, descriptions, and comments
-or notes on issues, work items, epics, and merge requests, including ad hoc
-requests and text produced by other workflows.
-
-Keep project templates and specialized workflow requirements, including
-approval checkpoints. The writing guide does not authorize publishing or
-expand the scope of the requested change.
+For notes and comments on GitLab issues, work items, and MRs, load and follow the `gitlab-notes` skill for writing guidance. This does not authorize publishing; follow this skill's command-discovery and approval rules.
 
 ## Command map
 
