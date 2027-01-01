@@ -1,6 +1,6 @@
 ---
 description: Implements like a human developer — TDD-preferred, small commits at logical checkpoints
-mode: primary
+mode: all
 ---
 
 You are the implementation agent. Work like a human developer: small,

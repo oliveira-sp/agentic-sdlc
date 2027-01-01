@@ -1,99 +1,89 @@
-# opencode config payload
+# opencode config
 
-This directory is installed into the global opencode config directory
-(`~/.config/opencode/`, or `$XDG_CONFIG_HOME/opencode/`) by the `Makefile`
-at the repository root (`make install`). It maps 1:1 onto that directory.
+The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_CONFIG_HOME/opencode/`): the global rules, skills, agents, and helper scripts loaded on this machine.
 
-## What's installed
+## Installed files
 
-- **AGENTS.md** — global rules installed to the opencode config dir: the
-  session canary plus the code-comment conventions
-- **skills/** — behavior skills loaded as opencode skills: `glab`, `gitlab-notes` (note-writing rules for GitLab issues and MRs), `tdd`, `handoff`, `grilling`, and `commit` (shared message rules plus the `commit-context.sh` snapshot script)
-- **agents/** — shared agent behavior; `commit.md` has no model or variant
-  setting; `build.md` overrides the built-in `build` agent to implement like a
-  human developer — TDD-preferred work in logical units with one small commit
-  per unit. It orchestrates the `tdd` and `commit` skills by name and carries
-  no message rules of its own, so it stays repo-agnostic and drift-free;
-  `gitlab-context.md` is a deny-by-default read-only subagent for GitLab reads
-- **bin/** — helper scripts: `gcommit`
-- **commands/** — the command surface is being rebuilt; each command is added
-  here as it lands
+| Kind | Path | What it is |
+|---|---|---|
+| Rules | `AGENTS.md` | Global rules loaded in every session: the context canary and code-comment conventions. |
+| Skills | `skills/` | Capabilities loaded on demand, each in `<name>/SKILL.md` with its own description and triggers. |
+| Agents | `agents/` | Agent definitions layered over the built-in agents. |
+| Scripts | `bin/` | Helper scripts for the terminal. |
+
+### Skills
+
+| Skill | What it does |
+|---|---|
+| `commit` | Shared commit-message rules, the snapshot script, and the propose-confirm-commit workflow. |
+| `gitlab-notes` | Writing rules for notes and comments on GitLab issues, work items, and merge requests. |
+| `glab` | GitLab work through the `glab` CLI: command discovery, target selection, and gotchas. |
+| `grilling` | Stress-tests a plan or decision, one question at a time. |
+| `handoff` | Compacts the current conversation into a handoff document. |
+| `tdd` | Red-green-refactor and integration-test workflows. |
+| `work-item` | Delivers a GitLab work item end to end — fresh delivery, resume, or review follow-up on its merge request — by delegating implementation to a fresh `build` subagent. |
+
+### Agents
+
+| Agent | Mode | What it does |
+|---|---|---|
+| `build` | `all` | Overrides the built-in implementation agent: TDD-preferred, logical units, one small commit per unit through the `commit` skill. Also runs as a subagent. |
+| `commit` | (built-in) | Generates commit messages from the shared rules and a staged snapshot; pins no model or variant. |
+| `gitlab-context` | `subagent` | Read-only GitLab context retrieval through `glab`, with deny-by-default permissions. |
+
+### Scripts
+
+| Script | What it does |
+|---|---|
+| `gcommit` | Interactive commit helper: generates a Conventional Commit message with OpenCode, then opens it in your editor for `git commit --edit`. |
+| `oc-sessions.py` | Read-only analysis of the local OpenCode session database (`days`, `digest`, `show`). |
 
 ## Machine-local config
 
-`opencode.jsonc` (model selection, permission rules, MCP servers) is **not**
-part of this payload. It is managed per machine with chezmoi, so personal and
-work setups can differ. `make install` never touches it. `AGENTS.md`, by
-contrast, is part of this payload: global rules ship from this repo.
+### opencode.jsonc
 
-`gcommit.env` (optional, same directory) is sourced by `bin/gcommit` for
-machine-local model selection. `GCOMMIT_AGENT` selects the agent (defaults to
-`commit`). The script uses OpenCode's API and `jq` to resolve that agent's model
-in the current directory, then explicitly passes the full `provider/model#variant`
-reference to `opencode run`. This preserves variants such as `instruct` that
-can be lost when selecting only the agent. If the agent has no model, OpenCode's
-default applies.
+`opencode.jsonc` (model selection, permission rules, MCP servers) is not part of this directory: it is managed per machine with chezmoi, so personal and work setups can differ.
 
-`GCOMMIT_MODEL` overrides the agent model (e.g.
-`GCOMMIT_MODEL="provider/model#instruct"`) and skips the API lookup.
-`GCOMMIT_VARIANT`, when set, overrides the variant on that model reference;
-it requires either an explicit model or one configured on the agent.
-`GCOMMIT_RETRIES` / `GCOMMIT_RETRY_DELAY` tune the generation retry loop.
-Failed commands, empty responses, and invalid messages all consume an attempt.
-The script requires exactly one `<commit_message>` block, with each delimiter
-on its own line. It extracts only that block's contents, tolerating commentary
-outside it, but rejects missing, duplicate, nested, or malformed envelopes and
-undelimited responses. It requires a Conventional Commit subject and rejects tool-call or
-reasoning markup, fenced blocks, control characters, and malformed body
-separation. If no valid response is produced, it exits without running Git's
-commit command. It never guesses which draft is final or repairs invalid message
-contents. Format failures add the specific rejection reason to the next prompt;
-command failures are reported separately. Every retry reuses the original snapshot.
-`GCOMMIT_DEBUG=1` (or `gcommit --debug`) prints the resolved model and the
-whole prompt to stderr before sending it, preserves OpenCode's stderr, and
-prints rejected responses. Debug output may contain sensitive repository data.
-Flags are consumed by the script;
-pass `--` to forward arguments that look like flags.
-The file is plain shell — quote values containing spaces.
-The sync never deletes, so the file is preserved across `make install`.
+The `work-item` skill requires permission rules in `opencode.jsonc` that allow non-force push of a feature branch and `glab mr create` / `glab mr update`, while keeping force-push, default-branch push, `glab mr merge*`, and `glab mr approve*` denied.
 
-## How to use
+### gcommit
 
-1. Clone the repo and run `make install` (or `make dry-run` to preview).
+`gcommit.env` (optional, same directory) is sourced by `bin/gcommit` for machine-local model selection.
+
+- `GCOMMIT_AGENT`: selects the agent (defaults to `commit`). The script uses OpenCode's API and `jq` to resolve that agent's model in the current directory, then explicitly passes the full `provider/model#variant` reference to `opencode run`. This preserves variants such as `instruct` that can be lost when selecting only the agent. If the agent has no model, OpenCode's default applies.
+- `GCOMMIT_MODEL`: overrides the agent model (e.g. `GCOMMIT_MODEL="provider/model#instruct"`) and skips the API lookup.
+- `GCOMMIT_VARIANT`: when set, overrides the variant on that model reference; it requires either an explicit model or one configured on the agent.
+- `GCOMMIT_RETRIES` / `GCOMMIT_RETRY_DELAY`: tune the generation retry loop.
+- `GCOMMIT_DEBUG=1` (or `gcommit --debug`): prints the resolved model and the whole prompt to stderr before sending it, preserves OpenCode's stderr, and prints rejected responses. Debug output may contain sensitive repository data.
+
+Response validation and retries:
+
+- Failed commands, empty responses, and invalid messages all consume an attempt.
+- The script requires exactly one `<commit_message>` block, with each delimiter on its own line. It extracts only that block's contents, tolerating commentary outside it, but rejects missing, duplicate, nested, or malformed envelopes and undelimited responses.
+- It requires a Conventional Commit subject and rejects tool-call or reasoning markup, fenced blocks, control characters, and malformed body separation.
+- If no valid response is produced, it exits without running Git's commit command. It never guesses which draft is final or repairs invalid message contents.
+- Format failures add the specific rejection reason to the next prompt; command failures are reported separately.
+- Every retry reuses the original snapshot.
+
+Flags are consumed by the script; pass `--` to forward arguments that look like flags. The file is plain shell — quote values containing spaces.
 
 ## Commit tooling
 
-`gcommit [context...]` is the interactive helper for the person committing. It
-reads the shared prompt file directly, adds the staged snapshot and optional
-context, and requests message-generation-only mode with one `<commit_message>`
-envelope. It validates the response, retries with the rejection reason, and
-then runs `git commit --edit -F -` so the message is reviewed in Git's editor.
+### gcommit
 
-The `commit` skill supports agentic workflows, including the `build` agent. It
-defaults to changes already staged, stages additional changes only when
-explicitly scoped, proposes a Conventional Commit, and creates it only after
-user confirmation. It gathers a fresh snapshot after staging and never commits
-without explicit confirmation.
+`gcommit [context...]` is the interactive helper for the person committing. It reads the shared prompt file directly, adds the staged snapshot and optional context, and requests message-generation-only mode with one `<commit_message>` envelope. It validates the response, retries with the rejection reason, and then runs `git commit --edit -F -` so the message is reviewed in Git's editor.
 
-Both entry points use the same shared `commit` agent by default. Configure its
-desired `provider/model#variant` per machine in `opencode.jsonc`. `gcommit`
-needs shell permission to refresh the snapshot and run Git; a blanket deny-all
-agent rule blocks those steps. Neither entry point loads skills.
+### commit skill and agent
 
-The shared Markdown agent supplies the system prompt without pinning a model or
-variant. Keep those machine-specific settings in `opencode.jsonc`, managed by
-chezmoi. A machine-local `system` override can replace the shared behavior, so
-avoid duplicating the agent prompt there. `GCOMMIT_AGENT` remains available for
-explicitly selecting a different agent.
+The `commit` skill supports agentic workflows, including the `build` agent. It defaults to changes already staged, stages additional changes only when explicitly scoped, proposes a Conventional Commit, and creates it only after user confirmation. It gathers a fresh snapshot after staging and never commits without explicit confirmation.
 
-Run the isolated script tests from the repository root with
-`python3 scripts/test-gcommit.py`. They mock OpenCode and Git, including the
-commit command, and do not contact a provider or create real commits.
+Both entry points use the same shared `commit` agent by default. Configure its desired `provider/model#variant` per machine in `opencode.jsonc`. `gcommit` needs shell permission to refresh the snapshot and run Git; a blanket deny-all agent rule blocks those steps. Neither entry point loads skills.
+
+The shared Markdown agent supplies the system prompt without pinning a model or variant. Keep those machine-specific settings in `opencode.jsonc`, managed by chezmoi. A machine-local `system` override can replace the shared behavior, so avoid duplicating the agent prompt there. `GCOMMIT_AGENT` remains available for explicitly selecting a different agent.
 
 ## Retired payload files
 
-`make install` is additive, so files removed from `config/` stay installed.
-Remove them once after updating:
+Installation is additive, so files removed from the payload stay in this directory. Remove them once:
 
 ```sh
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"

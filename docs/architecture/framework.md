@@ -17,8 +17,9 @@ The framework rests on four ideas:
 - **Agents** — the `build`, `plan`, and `explore` agents (with a shipped
   `build` override for human-style implementation), plus a small set of
   purpose-built read-only subagents for risky scans.
-- **Human control** — approval checkpoints for commits, pushes, and merges,
-  backed by permission rules rather than convention.
+- **Human control** — approval checkpoints for commits and merges, with pushes
+  restricted to the feature branch, backed by permission rules rather than
+  convention.
 
 There is no workflow state machine and no required artifact pipeline. Workflows
 emerge from chaining commands; artifacts are the byproducts of those commands,
@@ -37,6 +38,7 @@ what it does and when to trigger it:
   question at a time (most-unblocking first).
 - `commit` — the shared commit-message rules, the staged snapshot script, and
   the propose-confirm-commit workflow.
+- `work-item` — deliver a GitLab work item end to end (fresh delivery, resume, or review follow-up on its merge request): the hosting session does the Git and GitLab orchestration and delegates implementation to a fresh `build` subagent through the `subagent` tool, then verifies and pushes the feature branch and creates or updates the merge request.
 
 Skills are the primitive; commands are how they get invoked in a workflow.
 
@@ -56,8 +58,10 @@ three agent definitions:
 - `build` — overrides the built-in implementation agent to work like a human
   developer: TDD-preferred (loading the `tdd` skill for any testable change),
   organized in logical units, with one small commit per unit created through
-  the `commit` skill rather than one big commit at the end. The prompt
-  references skills by name only, so it behaves the same in any repository.
+  the `commit` skill rather than one big commit at the end. Its `mode` is `all`,
+  so it runs both as the primary implementation agent and as the fresh
+  subagent launched by `work-item`. The prompt references skills by name only,
+  so it behaves the same in any repository.
 - `commit` — generates commit messages from the shared rules and a staged
   snapshot, either as a single `<commit_message>` envelope or through an
   interactive propose-confirm workflow. It pins no model or variant.
@@ -78,17 +82,21 @@ The framework preserves human control over important decisions. In the
 machine-local `opencode.jsonc` (managed per machine via chezmoi, not shipped
 from this repo), permission rules gate the dangerous surface:
 
-- `git push*`, `git reset --hard*`, `git restore*`, `git checkout --*`, and
-  `git clean*` are **denied** — the agent cannot discard or push work.
+- Destructive git operations (`git reset --hard*`, `git restore*`,
+  `git checkout --*`, `git clean*`) are **denied**.
 - `git commit*` and `rm -rf*` are **ask** — require explicit per-action
   approval.
 - The `commit` skill always confirms before committing.
+- Pushes and merge request writes are restricted to the feature branch:
+  force-push, default-branch push, `glab mr merge*`, and `glab mr approve*`
+  are denied, and review and merge happen in the GitLab UI.
 
-The framework may stage, propose commit messages, and prepare change sets, but
-committing and pushing are human decisions. Checkpoint commits made by the
-`build` agent follow the same rule: each one goes through the `commit` skill's
-propose-and-confirm flow, and the `git commit*` permission rule gates
-execution.
+The framework may stage, propose commit messages, and prepare change sets, and
+the `build` agent commits through the `commit` skill's propose-and-confirm
+flow; the `git commit*` permission rule gates execution. The `work-item` skill
+pushes the feature branch and creates or updates the merge request directly,
+while force-push, default-branch push, merge, and approve stay denied. Review
+and merge happen in the GitLab UI.
 
 ## Per-repo configuration
 
@@ -106,5 +114,9 @@ the tracker directly through `glab`, following the `glab` skill; `gitlab-notes` 
 3. **Safety in configuration.** Approval is enforced by `opencode.jsonc`
    permission rules (machine-local, chezmoi-managed) and read-only subagents,
    not by convention.
-4. **Human-in-the-loop by default.** No commits, pushes, or merges happen
-   without explicit approval.
+4. **Human-in-the-loop by default.** Commits go through the `commit` skill's
+   propose-and-confirm flow, including the `build` agent's, and merges stay
+   under explicit approval. The `work-item` skill pushes the feature branch and
+   creates or updates the merge request directly; force-push, default-branch
+   push, merge, and approve stay denied, and review and merge happen in the
+   GitLab UI.
