@@ -21,6 +21,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 | `grilling` | Stress-tests a plan or decision, one question at a time. |
 | `handoff` | Compacts the current conversation into a handoff document. |
 | `tdd` | Red-green-refactor and integration-test workflows. |
+| `review` | Reviews local changes, a branch, or a commit range (or specific paths) through a fresh read-only `reviewer` subagent and reports evidence-backed findings in the conversation; no GitLab dependency. |
 | `work-item` | Delivers a GitLab work item end to end — fresh delivery, resume, or review follow-up on its merge request — by delegating implementation to a fresh `build` subagent. |
 
 ### Agents
@@ -30,6 +31,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 | `build` | `all` | Overrides the built-in implementation agent: TDD-preferred, logical units, one small commit per unit through the `commit` skill. Also runs as a subagent. |
 | `commit` | (built-in) | Generates commit messages from the shared rules and a staged snapshot; pins no model or variant. |
 | `gitlab-context` | `subagent` | Read-only GitLab context retrieval through `glab`, with deny-by-default permissions. |
+| `reviewer` | `subagent` | Read-only code reviewer with deny-by-default permissions: file inspection (`read`, `glob`, `grep`) and the `review` skill only; no edits, shell, GitLab, or subagents. |
 
 ### Scripts
 
@@ -37,6 +39,12 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 |---|---|
 | `gcommit` | Interactive commit helper: generates a Conventional Commit message with OpenCode, then opens it in your editor for `git commit --edit`. |
 | `oc-sessions.py` | Read-only analysis of the local OpenCode session database (`days`, `digest`, `show`). |
+
+## Agent permissions
+
+Agent-bound restrictions are declared in each agent's Markdown frontmatter as a `permissions:` list. Constrained subagents start with a deny-all rule (`action: "*"`, `resource: "*"`, `effect: deny`) and then allow only the minimal surface they need — for `reviewer`, read-only file inspection and the `review` skill.
+
+Machine-wide safety rules and host write allowances are not part of agent frontmatter: they stay in the machine-local `opencode.jsonc` managed by chezmoi. There is no merged permissions JSON.
 
 ## Machine-local config
 
