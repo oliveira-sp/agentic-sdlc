@@ -92,15 +92,24 @@ Every finding must be evidence-backed:
 
 ## Required report format (pass verbatim to the reviewer)
 
+Report rules:
+
+- Write the report in plain English: short sentences and everyday words, and explain a technical term the first time you use it.
+- Number findings continuously. Order them `[blocking]` first, then `[non-blocking]`, then `[question]`.
+- Set `Verdict:` to `Ship.` when there are no blocking findings, otherwise `Fix <numbers> first.` naming the blocking findings.
+- State in `Impact:` what happens if the finding is left unfixed.
+- When lean-code findings exist, end with `Lean: -<N> lines possible.`
+
 ```
-What this change does: <two or three plain sentences describing what the change does>
+What this change does: <two or three plain sentences in simple English describing what the change does>
 
 Conclusion: <one or two sentences summarizing the review and whether blocking problems were found>
+Verdict: <Ship. | Fix <numbers> first.>
 Not checked: <optional: relevant surface that could not be verified; omit when nothing was missed>
 
 Findings:
-- [blocking|non-blocking|question] <file>:<line> — <what is wrong or asked>
-  Impact: <concrete consequence or risk>
+1. [blocking|non-blocking|question] <file>:<line> — <what is wrong or asked>
+  Impact: <concrete consequence or risk, including what happens if the finding is left unfixed>
   Evidence: <quoted code, diff hunk, or supplied command output>
   Fix: <smallest fix that works>
   Verified: <what was confirmed from the supplied change set and files>
@@ -110,8 +119,10 @@ Findings:
 When no findings were found:
 
 ```
-What this change does: <two or three plain sentences>
-Conclusion: <summary>
+What this change does: <two or three plain sentences in simple English>
+Conclusion: <summary; include what was checked>
+Verdict: Ship.
+Not checked: <optional: relevant surface that could not be verified; omit when nothing was missed>
 Findings: none
 ```
 
@@ -131,7 +142,7 @@ Do not relay the reviewer's report blindly. Verify every finding against the act
 2. Confirm the finding really follows from the supplied change set, and that its classification and impact are accurate.
 3. Drop findings that are not supported by the diff or file content, and correct wrong `file:line` references, classification, or impact. Note briefly which findings were dropped or corrected and why.
 4. Report in the conversation:
-   - the reviewer's `What this change does` summary, overall `Conclusion`, and optional `Not checked` line;
+   - the reviewer's `What this change does` summary, overall `Conclusion`, `Verdict`, optional `Not checked` line, and optional `Lean` line;
    - each surviving finding with its classification, `file:line`, evidence, impact, suggested fix, and what is verified vs unverified;
    - if nothing survived or the reviewer found nothing, say that plainly.
 

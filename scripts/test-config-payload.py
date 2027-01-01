@@ -142,6 +142,18 @@ class ReviewSkillTests(unittest.TestCase):
         )
         self.assertIn("do not infer requirements", self.text)
 
+    def test_report_is_numbered_ordered_plain_english_with_a_verdict(self):
+        for marker in (
+            "plain English",
+            "Number findings continuously",
+            "blocking]` first, then `[non-blocking]`, then `[question]`",
+            "Verdict: <Ship. | Fix <numbers> first.>",
+            "what happens if the finding is left unfixed",
+            "what was checked",
+            "Lean: -<N> lines possible.",
+        ):
+            self.assertIn(marker, self.text)
+
     def test_report_format_has_summary_optional_not_checked_and_finding_fields(self):
         for marker in (
             "What this change does:",
