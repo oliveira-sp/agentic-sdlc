@@ -49,6 +49,12 @@ The `reviewer` subagent has read-only file inspection and nothing else: no shell
 
 ## Review criteria
 
+### Understand first
+
+Before judging, read the diff **and** the code it touches: callers of changed functions, the functions it calls, its tests, and the README. Trace the data flow — where data enters, what is stored, what goes out. When a signature, return value, or behavior changes, grep every caller. Find the expected load in the repo (README, deploy config) and state the assumed load. Anything you cannot verify from the supplied change set or readable files must be marked unverified.
+
+### Classify findings
+
 Classify every finding as exactly one of:
 
 - `[blocking]` — blocking problem: a correctness bug, security issue, data loss, broken build or test, or an unmet requirement of the change.

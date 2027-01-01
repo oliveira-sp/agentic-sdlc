@@ -93,6 +93,17 @@ class ReviewSkillTests(unittest.TestCase):
         self.assertIn("`reviewer`", self.text)
         self.assertIn("subagent", self.text)
 
+    def test_requires_understanding_the_code_before_judging(self):
+        for marker in (
+            "Understand first",
+            "data flow",
+            "callers",
+            "grep",
+            "expected load",
+            "unverified",
+        ):
+            self.assertIn(marker, self.text)
+
 
 class ReviewerAgentTests(unittest.TestCase):
     def setUp(self):
