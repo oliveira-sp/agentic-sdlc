@@ -18,6 +18,7 @@ skill bundles instructions for one capability and the triggers that fire it:
 - `handoff` — compact a conversation into a handoff document
 - `grilling` — stress-test a plan or decision, one question at a time
 - `commit` — prepare a scoped Conventional Commit and confirm before committing
+- `work-item` — deliver a GitLab work item end to end (fresh delivery, resume, or review follow-up) through a fresh `build` subagent
 
 ### Command-driven
 
@@ -36,9 +37,12 @@ issue tracker), and they are read-only.
 
 ### Human-controlled
 
-Commits, pushes, and merges remain under explicit developer approval. This is
-enforced in the machine-local `opencode.jsonc` (managed by chezmoi) — destructive
-git operations are denied or gated — not left to convention.
+Commits and merges stay under human control. Commits go through the `commit`
+skill's propose-confirm flow, including commits made by the `build` agent. The
+`work-item` skill pushes the feature branch and creates or updates the merge
+request directly. The machine-local `opencode.jsonc` (managed by chezmoi)
+denies destructive git operations, force-push, default-branch push, merge, and
+approve, and review and merge happen in the GitLab UI.
 
 ## What's here
 
@@ -47,8 +51,8 @@ the global opencode config directory (`~/.config/opencode`).
 
 | Piece | Contents |
 |---|---|
-| **Skills** | `config/skills/` — `commit`, `glab`, `gitlab-notes`, `grilling`, `handoff`, `tdd` |
-| **Agents** | `config/agents/` — `build` (override: human-style implementation), `commit` (message generation), `gitlab-context` (read-only GitLab context) |
+| **Skills** | `config/skills/` — `commit`, `glab`, `gitlab-notes`, `grilling`, `handoff`, `tdd`, `work-item` |
+| **Agents** | `config/agents/` — `build` (override: human-style implementation, `mode: all`), `commit` (message generation), `gitlab-context` (read-only GitLab context) |
 | **Bin** | `config/bin/` — helper scripts (`gcommit`) |
 
 Repo documentation (not installed) lives at the top-level `docs/`:
@@ -90,6 +94,13 @@ entries (or reports that there is nothing to install), and `diff` shows patches
 with `diff --git` headers and `a/` / `b/` paths. The installed files are the
 baseline (`a/`); repository payload files are the proposed result (`b/`), so
 added lines show what `make install` would apply.
+
+## Tests
+
+```sh
+python3 scripts/test-gcommit.py
+python3 scripts/test-compare-payload.py
+```
 
 ## Status
 

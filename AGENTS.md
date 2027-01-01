@@ -50,12 +50,20 @@ is machine-local and managed via chezmoi — never edit it through this repo.
 
 Machine-local `opencode.jsonc` permission rules gate the dangerous surface:
 
-- `git push*`, `git reset --hard*`, `git restore*`, `git checkout --*`,
-  `git clean*` are **denied**.
-- `git commit*` and `rm -rf*` are **ask** — explicit per-action approval.
-- The `commit` skill always confirms before committing.
+- Destructive git operations (`git reset --hard*`, `git restore*`,
+  `git checkout --*`, `git clean*`) are **denied**.
+- Pushes and merge request writes are restricted to the feature branch:
+  force-push, default-branch push, `glab mr merge*`, and `glab mr approve*`
+  are **denied**; `work-item` pushes only the feature branch and creates or
+  updates the merge request directly, and review and merge happen in the
+  GitLab UI.
+- `git commit*` and `rm -rf*` are **ask** — explicit per-action approval; the
+  `commit` skill always confirms before committing, including the `build`
+  agent's commits.
 
-Stage and propose freely, but committing and pushing are human decisions.
+Stage and propose freely: commits go through the `commit` skill's
+propose-confirm flow, and the `work-item` skill pushes the feature branch and
+creates or updates the merge request.
 
 ## Glossary
 
