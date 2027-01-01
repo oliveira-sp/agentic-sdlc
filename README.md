@@ -38,10 +38,11 @@ issue tracker) or needs a fresh, independent context (the `reviewer`), and they
 are read-only.
 
 Review any local change with `@review [target]` from an existing session: the
-host gathers a local brief, delegates the review to a fresh read-only
-`reviewer` subagent, verifies the findings against the diff, and reports them
-in the conversation. No GitLab or merge request is required, and the flow never
-edits, commits, or pushes.
+host gathers a local brief, including any requirement or spec supplied for the
+task, delegates the review to a fresh read-only `reviewer` subagent, verifies
+the findings against the diff, and reports numbered findings with an explicit
+verdict in the conversation. No GitLab or merge request is required, and the
+flow never edits, commits, or pushes.
 
 ### Human-controlled
 

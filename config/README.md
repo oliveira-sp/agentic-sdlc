@@ -21,7 +21,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 | `grilling` | Stress-tests a plan or decision, one question at a time. |
 | `handoff` | Compacts the current conversation into a handoff document. |
 | `tdd` | Red-green-refactor and integration-test workflows. |
-| `review` | Reviews local changes, a branch, or a commit range (or specific paths) through a fresh read-only `reviewer` subagent and reports evidence-backed findings in the conversation; no GitLab dependency. |
+| `review` | Reviews local changes, a branch, or a commit range (or specific paths) through a fresh read-only `reviewer` subagent and reports numbered, evidence-backed findings with an explicit verdict in the conversation; no GitLab dependency. |
 | `work-item` | Delivers a GitLab work item end to end — fresh delivery, resume, or review follow-up on its merge request — by delegating implementation to a fresh `build` subagent. |
 
 ### Agents

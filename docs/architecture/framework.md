@@ -33,7 +33,7 @@ what it does and when to trigger it:
 - `glab` — GitLab work through the `glab` CLI and its command/safety guidance.
 - `gitlab-notes` — note-writing rules for GitLab issues, work items, and merge requests (spines, voice, size-scaled rendering); descriptions belong to project/group templates.
 - `tdd` — red-green-refactor, plus integration tests.
-- `review` — target-agnostic code review of local changes, a branch, or a commit range. The host session resolves the target and builds a self-contained brief from local git and repo conventions, delegates the review to a fresh read-only `reviewer` subagent, then verifies the findings against the actual diff and reports them in the conversation. It has no GitLab dependency and never edits, commits, or pushes.
+- `review` — target-agnostic code review of local changes, a branch, or a commit range. The host session resolves the target and builds a self-contained brief from local git, any supplied requirement/spec, and repo conventions, delegates the review to a fresh read-only `reviewer` subagent, then verifies the findings against the actual diff and reports numbered findings with an explicit verdict in the conversation. It has no GitLab dependency and never edits, commits, or pushes.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
   question at a time (most-unblocking first).
