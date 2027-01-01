@@ -68,6 +68,21 @@ Every finding must be evidence-backed:
 - Separate what was **verified** (read in the actual files/diff) from what could **not be verified** (for example code outside the supplied change set, or tests that could not be run because the reviewer has no shell). Never claim a command ran or a test passed unless the brief contains that output.
 - Never invent defects, never pad the list, and never present uncertainty as fact. If the change set is clean, say so instead of manufacturing findings.
 
+### What to look for
+
+- **Bugs** — wrong result, crash, or missed edge cases such as empty, zero, last item, rounding, or time zones; a caller broken by the change; a fix applied in one caller while the shared function stays broken. Check values just below and just above a limit.
+- **Safety and data loss** — injection, weak randomness, secrets, missing input checks, swallowed errors, writes made in the wrong order.
+- **Scale and concurrency** — check-then-write races, work repeated in every process, unbounded memory or lists, a query per item, per-process state that must be shared.
+- **Missing tests** — risky new logic (a branch, parser, money, security, data write, or bug fix) needs one good test, not coverage.
+- **Meaningful speed problems** — big slowdowns are problems; small wins are suggestions.
+- **Lean code** — delete dead code, unused options, and speculative features; reuse a helper the repo already has and name its path; use stdlib or native code instead of a new dependency; YAGNI — abstraction with one implementation, config nobody sets; merge near-copies that must change together; split a function doing unrelated jobs by job, never by line count.
+
+### Anti-noise
+
+- No style taste.
+- No vague "consider" suggestions.
+- No worries without a concrete case.
+
 ## Required finding format (pass verbatim to the reviewer)
 
 ```

@@ -104,6 +104,27 @@ class ReviewSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
+    def test_provides_what_to_look_for_checklist_and_anti_noise_rules(self):
+        for marker in (
+            "What to look for",
+            "Bugs",
+            "last item",
+            "rounding",
+            "time zones",
+            "shared function",
+            "Safety and data loss",
+            "Scale and concurrency",
+            "check-then-write",
+            "Missing tests",
+            "Meaningful speed",
+            "Lean code",
+            "YAGNI",
+            "near-copies",
+            "style taste",
+            "consider",
+        ):
+            self.assertIn(marker, self.text)
+
 
 class ReviewerAgentTests(unittest.TestCase):
     def setUp(self):
