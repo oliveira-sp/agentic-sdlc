@@ -142,6 +142,16 @@ class ReviewSkillTests(unittest.TestCase):
         )
         self.assertIn("do not infer requirements", self.text)
 
+    def test_handles_acknowledged_shortcuts_and_remaining_risk_cases(self):
+        for marker in (
+            "`shortcut:` (or older `ponytail:`)",
+            "decision, not a finding",
+            "unless the expected load already crosses it",
+            "O(n²)",
+            "transaction",
+        ):
+            self.assertIn(marker, self.text)
+
     def test_report_is_numbered_ordered_plain_english_with_a_verdict(self):
         for marker in (
             "plain English",

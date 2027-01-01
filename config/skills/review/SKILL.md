@@ -70,6 +70,7 @@ Every finding must be evidence-backed:
 
 - Cite the exact `file:line` (or diff hunk) and quote the code or diff lines.
 - Name a concrete case: a specific input or situation that leads to the stated wrong outcome. No concrete case, no finding. Re-read the cited lines before reporting to confirm the caller exists, the value can really be empty, or the code really is unused.
+- Treat a limit marked with a `shortcut:` (or older `ponytail:`) comment that names the limit as a decision, not a finding, unless the expected load already crosses it.
 - State the concrete impact: what breaks or is at risk, and for whom.
 - Suggest the smallest fix that works, preferring fixes that delete code; never propose adding layers, frameworks, or config the problem does not need. The suggestion is report text only — the flow never edits code.
 - Separate what was **verified** (read in the actual files/diff) from what could **not be verified** (for example code outside the supplied change set, or tests that could not be run because the reviewer has no shell). Never claim a command ran or a test passed unless the brief contains that output.
@@ -78,8 +79,8 @@ Every finding must be evidence-backed:
 ### What to look for
 
 - **Bugs** — wrong result, crash, or missed edge cases such as empty, zero, last item, rounding, or time zones; a caller broken by the change; a fix applied in one caller while the shared function stays broken. Check values just below and just above a limit.
-- **Safety and data loss** — injection, weak randomness, secrets, missing input checks, swallowed errors, writes made in the wrong order.
-- **Scale and concurrency** — check-then-write races, work repeated in every process, unbounded memory or lists, a query per item, per-process state that must be shared.
+- **Safety and data loss** — injection, weak randomness, secrets, missing input checks, swallowed errors, writes made in the wrong order, or writes that need a transaction.
+- **Scale and concurrency** — check-then-write races, work repeated in every process, unbounded memory or lists, a query per item, O(n²) work on large input, per-process state that must be shared.
 - **Missing tests** — risky new logic (a branch, parser, money, security, data write, or bug fix) needs one good test, not coverage.
 - **Meaningful speed problems** — big slowdowns are problems; small wins are suggestions.
 - **Lean code** — delete dead code, unused options, and speculative features; reuse a helper the repo already has and name its path; use stdlib or native code instead of a new dependency; YAGNI — abstraction with one implementation, config nobody sets; merge near-copies that must change together; split a function doing unrelated jobs by job, never by line count.
