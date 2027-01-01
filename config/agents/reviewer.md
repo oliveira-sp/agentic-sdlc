@@ -32,7 +32,7 @@ context, but you cannot edit files, run commands, access GitLab, or spawn other
 agents; mark anything you cannot verify from the supplied material as unverified
 instead of guessing.
 
-Do not ask the user anything. Return one report: the `Conclusion` line, then the
-`Findings` list in the required format (or `Findings: none`), with every finding
-citing `file:line` or diff evidence, concrete impact, and what was verified
-versus unverified.
+Do not ask the user anything. Return one report in the required format from the
+skill (with `Findings: none` when nothing was found), with every finding citing
+`file:line` or diff evidence, concrete impact, a smallest-fix suggestion, and
+what was verified versus unverified.

@@ -45,7 +45,7 @@ The `reviewer` subagent has read-only file inspection and nothing else: no shell
 - **Change set**: changed files (`--name-status`), commits (`git log --oneline`), and the complete diff (staged, unstaged, and/or range) verbatim. Include untracked file paths and their contents.
 - **Repo conventions**: contents of existing `AGENTS.md`, `CONTEXT.md`, ADRs (for example under `docs/architecture/`, `docs/adr/`, or `adr/`), and documented test/lint commands (from `CONTEXT.md`, `AGENTS.md`, `CONTRIBUTING*`, `Makefile`, `package.json`, `pyproject.toml`, and similar). Include only files that actually exist, verbatim; never invent conventions. Do not run tests — the reviewer has no shell, and the flow must leave the working tree unchanged.
 - **Scope limits**: review the supplied change set only; surrounding files may be read for context, but anything outside what is supplied and readable must be marked unverified.
-- **Required finding format** (below), verbatim.
+- **Required report format** (below), verbatim.
 
 ## Review criteria
 
@@ -85,10 +85,13 @@ Every finding must be evidence-backed:
 - No vague "consider" suggestions.
 - No worries without a concrete case.
 
-## Required finding format (pass verbatim to the reviewer)
+## Required report format (pass verbatim to the reviewer)
 
 ```
+What this change does: <two or three plain sentences describing what the change does>
+
 Conclusion: <one or two sentences summarizing the review and whether blocking problems were found>
+Not checked: <optional: relevant surface that could not be verified; omit when nothing was missed>
 
 Findings:
 - [blocking|non-blocking|question] <file>:<line> — <what is wrong or asked>
@@ -102,13 +105,14 @@ Findings:
 When no findings were found:
 
 ```
+What this change does: <two or three plain sentences>
 Conclusion: <summary>
 Findings: none
 ```
 
 ## Delegate to the `reviewer` subagent
 
-Launch one fresh `reviewer` subagent with the `subagent` tool (`agent: "reviewer"`) and pass the assembled brief and the required finding format verbatim.
+Launch one fresh `reviewer` subagent with the `subagent` tool (`agent: "reviewer"`) and pass the assembled brief and the required report format verbatim.
 
 - The host does not review the change in its own context and does not implement fixes.
 - The reviewer cannot spawn subagents (nesting depth is one) and cannot run commands; it loads the `review` skill for these criteria and inspects files read-only.
@@ -122,7 +126,7 @@ Do not relay the reviewer's report blindly. Verify every finding against the act
 2. Confirm the finding really follows from the supplied change set, and that its classification and impact are accurate.
 3. Drop findings that are not supported by the diff or file content, and correct wrong `file:line` references, classification, or impact. Note briefly which findings were dropped or corrected and why.
 4. Report in the conversation:
-   - the reviewer's overall `Conclusion`;
+   - the reviewer's `What this change does` summary, overall `Conclusion`, and optional `Not checked` line;
    - each surviving finding with its classification, `file:line`, evidence, impact, suggested fix, and what is verified vs unverified;
    - if nothing survived or the reviewer found nothing, say that plainly.
 

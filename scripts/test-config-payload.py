@@ -134,6 +134,23 @@ class ReviewSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
+    def test_report_format_has_summary_optional_not_checked_and_finding_fields(self):
+        for marker in (
+            "What this change does:",
+            "Conclusion:",
+            "Not checked:",
+            "Findings:",
+            "[blocking|non-blocking|question]",
+            "Impact:",
+            "Evidence:",
+            "Fix:",
+            "Verified:",
+            "Unverified:",
+        ):
+            self.assertIn(marker, self.text)
+        for unwanted in ("Must fix", "Should fix", "Nice to have"):
+            self.assertNotIn(unwanted, self.text)
+
 
 class ReviewerAgentTests(unittest.TestCase):
     def setUp(self):
@@ -169,6 +186,12 @@ class ReviewerAgentTests(unittest.TestCase):
                 ("skill", "review"),
             },
         )
+
+    def test_defers_report_format_to_the_review_skill(self):
+        body = self.path.read_text().split("---", 2)[2]
+        self.assertIn("`review` skill", body)
+        self.assertIn("required format", body)
+        self.assertNotIn("`Conclusion` line, then", body)
 
     def test_grants_no_entries_outside_the_deny_by_default_allowlist(self):
         effects = {entry.get("effect") for entry in self.permissions}
