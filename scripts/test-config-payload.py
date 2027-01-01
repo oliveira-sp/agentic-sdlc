@@ -159,7 +159,7 @@ class ReviewSkillTests(unittest.TestCase):
             "blocking]` first, then `[non-blocking]`, then `[question]`",
             "Verdict: <Ship. | Fix <numbers> first.>",
             "what happens if the finding is left unfixed",
-            "what was checked",
+            "Conclusion: <summary; include what was checked>",
             "Lean: -<N> lines possible.",
         ):
             self.assertIn(marker, self.text)
@@ -222,6 +222,11 @@ class ReviewerAgentTests(unittest.TestCase):
         self.assertIn("`review` skill", body)
         self.assertIn("required format", body)
         self.assertNotIn("`Conclusion` line, then", body)
+
+    def test_judges_requirements_only_from_the_supplied_spec(self):
+        body = self.path.read_text().split("---", 2)[2]
+        self.assertIn("supplied requirement/spec", body)
+        self.assertIn("infer requirements", body)
 
     def test_grants_no_entries_outside_the_deny_by_default_allowlist(self):
         effects = {entry.get("effect") for entry in self.permissions}
