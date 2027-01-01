@@ -134,6 +134,14 @@ class ReviewSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
+    def test_conditions_unmet_requirement_findings_on_supplied_spec(self):
+        self.assertIn("Requirement/spec", self.text)
+        self.assertIn("Requirement/spec: not supplied", self.text)
+        self.assertIn(
+            "only when a requirement/spec was supplied", self.text
+        )
+        self.assertIn("do not infer requirements", self.text)
+
     def test_report_format_has_summary_optional_not_checked_and_finding_fields(self):
         for marker in (
             "What this change does:",

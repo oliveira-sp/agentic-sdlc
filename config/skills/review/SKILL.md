@@ -20,6 +20,8 @@ Review a change set and report evidence-backed findings in the conversation. An 
 
 A path list may accompany `uncommitted`, `branch`, or a range to restrict the diff: append `-- <paths>`. A single commit `<rev>` reviews that commit against its parent.
 
+Requirement text supplied with the invocation, or present in the conversation for this task, belongs in the brief's `Requirement/spec` field. If the user points to a local spec or issue file, read it and include its contents verbatim; never fetch one over the network.
+
 If the resolved change set is empty, report that plainly (`Nothing to review: <what was checked>`) and stop without launching the reviewer.
 
 ## Resolve the target (local git only)
@@ -43,6 +45,7 @@ The `reviewer` subagent has read-only file inspection and nothing else: no shell
 - **Target and scope**: the invocation, resolved target, repo root, branch, HEAD commit, base/range, paths filter if any, and the exact git commands used.
 - **Tree state**: full `git status --porcelain=v1 -uall` output.
 - **Change set**: changed files (`--name-status`), commits (`git log --oneline`), and the complete diff (staged, unstaged, and/or range) verbatim. Include untracked file paths and their contents.
+- **Requirement/spec**: the task, issue text, plan, or acceptance criteria supplied with the invocation or present in the conversation, quoted verbatim; if the user points to a local spec or issue file, include its contents. Never fetch one. When none is available, write `Requirement/spec: not supplied`.
 - **Repo conventions**: contents of existing `AGENTS.md`, `CONTEXT.md`, ADRs (for example under `docs/architecture/`, `docs/adr/`, or `adr/`), and documented test/lint commands (from `CONTEXT.md`, `AGENTS.md`, `CONTRIBUTING*`, `Makefile`, `package.json`, `pyproject.toml`, and similar). Include only files that actually exist, verbatim; never invent conventions. Do not run tests — the reviewer has no shell, and the flow must leave the working tree unchanged.
 - **Scope limits**: review the supplied change set only; surrounding files may be read for context, but anything outside what is supplied and readable must be marked unverified.
 - **Required report format** (below), verbatim.
@@ -60,6 +63,8 @@ Classify every finding as exactly one of:
 - `[blocking]` — blocking problem: a correctness bug, security issue, data loss, broken build or test, or an unmet requirement of the change.
 - `[non-blocking]` — non-blocking suggestion: an improvement, readability or maintainability concern, or a missing non-critical test.
 - `[question]` — genuine question: the change cannot be judged without knowing the author's intent or context that is not present.
+
+An unmet requirement is `[blocking]` only when a requirement/spec was supplied in the brief. If none was supplied, do not infer requirements or report an unmet requirement; use `[question]` when intent is genuinely unclear.
 
 Every finding must be evidence-backed:
 
