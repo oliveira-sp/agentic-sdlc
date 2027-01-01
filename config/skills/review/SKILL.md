@@ -1,0 +1,105 @@
+---
+name: review
+description: Review local changes, a branch, or a commit range and report evidence-backed findings in the conversation. Use when asked to review code, a diff, or a branch without GitLab, or invoked as "@review [target]".
+compatibility: opencode
+---
+
+# Review local changes
+
+Review a change set and report evidence-backed findings in the conversation. An existing session hosts the flow; the review itself runs in a fresh, read-only `reviewer` subagent so it is independent of the author's session context. This skill never edits code, commits, pushes, or talks to GitLab: findings are reported only.
+
+## Input: `@review [target]`
+
+| Target | Syntax | Change set |
+|---|---|---|
+| Uncommitted changes | `@review uncommitted` | staged, unstaged, and untracked files |
+| Current branch vs base | `@review branch` | commits and diff from the base/default branch to `HEAD` |
+| Explicit commit range | `@review <from>..<to>` or `<from>...<to>` | the commits and diff in that range |
+| Specific paths | `@review <path>...` | uncommitted changes in those paths if any, otherwise branch-vs-base restricted to them |
+| No argument | `@review` | uncommitted changes if present, otherwise the current branch against the default branch |
+
+A path list may accompany `uncommitted`, `branch`, or a range to restrict the diff: append `-- <paths>`. A single commit `<rev>` reviews that commit against its parent.
+
+If the resolved change set is empty, report that plainly (`Nothing to review: <what was checked>`) and stop without launching the reviewer.
+
+## Resolve the target (local git only)
+
+Never call `glab`, GitLab, or any network command, and never fetch. All resolution and evidence come from the current checkout.
+
+1. Confirm this is a git checkout (`git rev-parse --show-toplevel`) and record the repo root, branch (`git branch --show-current`), `HEAD` (`git rev-parse HEAD`), and tree state (`git status --porcelain=v1 -uall`).
+2. Resolve the base/default branch locally: `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` (strip the `origin/` prefix), otherwise the first of `main`, `master` that resolves as a local or remote-tracking ref. If no base resolves and the user gave no range, stop and ask for the base or range instead of guessing or fetching.
+3. Build the change set with the commands below; append `-- <paths>` when the user passed paths.
+   - **Uncommitted**: staged `git diff --cached`, unstaged `git diff`, and untracked `git ls-files --others --exclude-standard` (include untracked file contents — they do not appear in `git diff`). Also record `git diff --cached --name-status` and `git diff --name-status`.
+   - **Branch vs base**: `MB=$(git merge-base <base> HEAD)`, commits `git log --oneline "$MB"..HEAD`, diff `git diff "$MB"..HEAD`, files `git diff --name-status "$MB"..HEAD`.
+   - **Range `A..B`**: commits `git log --oneline A..B`, diff `git diff A..B`, files `git diff --name-status A..B`.
+   - **Range `A...B`**: `MB=$(git merge-base A B)`, commits `git log --oneline "$MB"..B`, diff `git diff "$MB"..B`, files `git diff --name-status "$MB"..B`.
+   - **Single commit `<rev>`**: commits `git log -1 <rev>`, diff `git diff <rev>^ <rev>` (or `git show --stat <rev>` for a root commit), files `git diff --name-status <rev>^ <rev>`.
+4. If the change set has no changed files and no commits, report `Nothing to review: ...` and stop. Do not launch the reviewer.
+
+## Assemble the brief
+
+The `reviewer` subagent has read-only file inspection and nothing else: no shell, no GitLab, no subagents. Everything it needs must be in the prompt:
+
+- **Target and scope**: the invocation, resolved target, repo root, branch, HEAD commit, base/range, paths filter if any, and the exact git commands used.
+- **Tree state**: full `git status --porcelain=v1 -uall` output.
+- **Change set**: changed files (`--name-status`), commits (`git log --oneline`), and the complete diff (staged, unstaged, and/or range) verbatim. Include untracked file paths and their contents.
+- **Repo conventions**: contents of existing `AGENTS.md`, `CONTEXT.md`, ADRs (for example under `docs/architecture/`, `docs/adr/`, or `adr/`), and documented test/lint commands (from `CONTEXT.md`, `AGENTS.md`, `CONTRIBUTING*`, `Makefile`, `package.json`, `pyproject.toml`, and similar). Include only files that actually exist, verbatim; never invent conventions. Do not run tests — the reviewer has no shell, and the flow must leave the working tree unchanged.
+- **Scope limits**: review the supplied change set only; surrounding files may be read for context, but anything outside what is supplied and readable must be marked unverified.
+- **Required finding format** (below), verbatim.
+
+## Review criteria
+
+Classify every finding as exactly one of:
+
+- `[blocking]` — blocking problem: a correctness bug, security issue, data loss, broken build or test, or an unmet requirement of the change.
+- `[non-blocking]` — non-blocking suggestion: an improvement, readability or maintainability concern, or a missing non-critical test.
+- `[question]` — genuine question: the change cannot be judged without knowing the author's intent or context that is not present.
+
+Every finding must be evidence-backed:
+
+- Cite the exact `file:line` (or diff hunk) and quote the code or diff lines.
+- State the concrete impact: what breaks or is at risk, and for whom.
+- Separate what was **verified** (read in the actual files/diff) from what could **not be verified** (for example code outside the supplied change set, or tests that could not be run because the reviewer has no shell). Never claim a command ran or a test passed unless the brief contains that output.
+- Never invent defects, never pad the list, and never present uncertainty as fact. If the change set is clean, say so instead of manufacturing findings.
+
+## Required finding format (pass verbatim to the reviewer)
+
+```
+Conclusion: <one or two sentences summarizing the review and whether blocking problems were found>
+
+Findings:
+- [blocking|non-blocking|question] <file>:<line> — <what is wrong or asked>
+  Impact: <concrete consequence or risk>
+  Evidence: <quoted code, diff hunk, or supplied command output>
+  Verified: <what was confirmed from the supplied change set and files>
+  Unverified: <what could not be confirmed and why>
+```
+
+When no findings were found:
+
+```
+Conclusion: <summary>
+Findings: none
+```
+
+## Delegate to the `reviewer` subagent
+
+Launch one fresh `reviewer` subagent with the `subagent` tool (`agent: "reviewer"`) and pass the assembled brief and the required finding format verbatim.
+
+- The host does not review the change in its own context and does not implement fixes.
+- The reviewer cannot spawn subagents (nesting depth is one) and cannot run commands; it loads the `review` skill for these criteria and inspects files read-only.
+- Wait for the reviewer's report before reporting anything to the user.
+
+## Verify and report
+
+Do not relay the reviewer's report blindly. Verify every finding against the actual checkout and diff:
+
+1. Open each cited file at the cited line and compare it with the quoted evidence.
+2. Confirm the finding really follows from the supplied change set, and that its classification and impact are accurate.
+3. Drop findings that are not supported by the diff or file content, and correct wrong `file:line` references, classification, or impact. Note briefly which findings were dropped or corrected and why.
+4. Report in the conversation:
+   - the reviewer's overall `Conclusion`;
+   - each surviving finding with its classification, `file:line`, evidence, impact, and what is verified vs unverified;
+   - if nothing survived or the reviewer found nothing, say that plainly.
+
+Never edit, stage, commit, checkout, reset, stash, push, or run `glab` while resolving, reviewing, or verifying: the working tree must be unchanged at the end. Findings are reported only; fixes happen outside this flow.
