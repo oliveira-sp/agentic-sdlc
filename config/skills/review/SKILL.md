@@ -64,7 +64,9 @@ Classify every finding as exactly one of:
 Every finding must be evidence-backed:
 
 - Cite the exact `file:line` (or diff hunk) and quote the code or diff lines.
+- Name a concrete case: a specific input or situation that leads to the stated wrong outcome. No concrete case, no finding. Re-read the cited lines before reporting to confirm the caller exists, the value can really be empty, or the code really is unused.
 - State the concrete impact: what breaks or is at risk, and for whom.
+- Suggest the smallest fix that works, preferring fixes that delete code; never propose adding layers, frameworks, or config the problem does not need. The suggestion is report text only — the flow never edits code.
 - Separate what was **verified** (read in the actual files/diff) from what could **not be verified** (for example code outside the supplied change set, or tests that could not be run because the reviewer has no shell). Never claim a command ran or a test passed unless the brief contains that output.
 - Never invent defects, never pad the list, and never present uncertainty as fact. If the change set is clean, say so instead of manufacturing findings.
 
@@ -92,6 +94,7 @@ Findings:
 - [blocking|non-blocking|question] <file>:<line> — <what is wrong or asked>
   Impact: <concrete consequence or risk>
   Evidence: <quoted code, diff hunk, or supplied command output>
+  Fix: <smallest fix that works>
   Verified: <what was confirmed from the supplied change set and files>
   Unverified: <what could not be confirmed and why>
 ```
@@ -120,7 +123,7 @@ Do not relay the reviewer's report blindly. Verify every finding against the act
 3. Drop findings that are not supported by the diff or file content, and correct wrong `file:line` references, classification, or impact. Note briefly which findings were dropped or corrected and why.
 4. Report in the conversation:
    - the reviewer's overall `Conclusion`;
-   - each surviving finding with its classification, `file:line`, evidence, impact, and what is verified vs unverified;
+   - each surviving finding with its classification, `file:line`, evidence, impact, suggested fix, and what is verified vs unverified;
    - if nothing survived or the reviewer found nothing, say that plainly.
 
 Never edit, stage, commit, checkout, reset, stash, push, or run `glab` while resolving, reviewing, or verifying: the working tree must be unchanged at the end. Findings are reported only; fixes happen outside this flow.

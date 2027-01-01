@@ -104,6 +104,15 @@ class ReviewSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
+    def test_requires_concrete_case_reread_and_smallest_fix(self):
+        for marker in (
+            "concrete case",
+            "Re-read",
+            "smallest fix",
+            "  Fix:",
+        ):
+            self.assertIn(marker, self.text)
+
     def test_provides_what_to_look_for_checklist_and_anti_noise_rules(self):
         for marker in (
             "What to look for",
