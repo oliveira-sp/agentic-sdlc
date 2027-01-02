@@ -251,7 +251,9 @@ class ReviewMrSkillTests(unittest.TestCase):
             "author-session context",
             "glab mr view <iid> --output json",
             "glab mr diff <iid> --raw",
-            "`glab api` GET `projects/:id/merge_requests/:iid/commits`",
+            "`glab api` GET `projects/:id/merge_requests/<iid>/commits`",
+            "substitute the merge request IID for `<iid>`",
+            "`:id` resolves to the current project ID",
             "plain GET",
             "state the endpoint and why no subcommand fits",
             "never use the local checkout's `git log`",
@@ -264,6 +266,7 @@ class ReviewMrSkillTests(unittest.TestCase):
             self.assertIn(marker, self.text)
         self.assertNotIn("delegate the read-only fetch", self.text)
         self.assertNotIn("use local git history", self.text)
+        self.assertNotIn("projects/:id/merge_requests/:iid", self.text)
 
     def test_guards_stop_without_checkout_or_branch_switch(self):
         for marker in (
