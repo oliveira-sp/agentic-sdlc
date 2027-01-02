@@ -79,9 +79,8 @@ For notes and comments on GitLab issues, work items, and MRs, load and follow th
   --raw`, and no `glab group`: list a group's projects with
   `glab api "groups/<path>/projects?per_page=100"`.
 - 401/403 from `glab api` usually means wrong host or missing token scope,
-  not a bad endpoint. The default host is `glab config get host`
-  (`gesrv46.secheron.net` here); do not pass `--hostname gitlab.com` unless
-  a token exists for it.
+  not a bad endpoint. The default host is `glab config get host`; do not
+  pass `--hostname gitlab.com` unless a token exists for it.
 - Never read tokens from glab's config (`~/.config/glab-cli/config.yml`) or
   shell-export them for curl/HTTP. If no subcommand and no read-only
   `glab api` GET covers the task, state the gap and stop.
