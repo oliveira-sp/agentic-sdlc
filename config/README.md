@@ -31,7 +31,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 | `build` | `all` | Overrides the built-in implementation agent: TDD-preferred, logical units, one small commit per unit through the `commit` skill. Also runs as a subagent. |
 | `commit` | (built-in) | Generates commit messages from the shared rules and a staged snapshot; pins no model or variant. |
 | `gitlab-context` | `subagent` | Read-only GitLab context retrieval through `glab`, with deny-by-default permissions. |
-| `reviewer` | `subagent` | Read-only code reviewer with deny-by-default permissions: file inspection (`read`, `glob`, `grep`) and the `review` skill only; no edits, shell, GitLab, or subagents. |
+| `reviewer` | `subagent` | Read-only code reviewer with deny-by-default permissions: file inspection (`read`, `glob`, `grep`) only; no edits, shell, GitLab, or subagents. Its prompt owns the review criteria and report format. |
 
 ### Scripts
 
@@ -42,7 +42,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 
 ## Agent permissions
 
-Agent-bound restrictions are declared in each agent's Markdown frontmatter as a `permissions:` list. Constrained subagents start with a deny-all rule (`action: "*"`, `resource: "*"`, `effect: deny`) and then allow only the minimal surface they need — for `reviewer`, read-only file inspection and the `review` skill.
+Agent-bound restrictions are declared in each agent's Markdown frontmatter as a `permissions:` list. Constrained subagents start with a deny-all rule (`action: "*"`, `resource: "*"`, `effect: deny`) and then allow only the minimal surface they need — for `reviewer`, read-only file inspection.
 
 Machine-wide safety rules and host write allowances are not part of agent frontmatter: they stay in the machine-local `opencode.jsonc` managed by chezmoi. There is no merged permissions JSON.
 
