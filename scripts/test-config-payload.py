@@ -336,10 +336,19 @@ class ReviewMrSkillTests(unittest.TestCase):
 
     def test_skips_duplicate_drafts_on_rerun(self):
         for marker in (
-            "list existing draft notes",
             "Duplicates",
-            "skip creating it",
+            "list pending drafts and existing review threads",
+            "glab mr note draft list <iid> --output json",
+            "glab mr note list <iid> --output json",
+            "skip creation",
             "already drafted",
+            "already discussed",
+            "unpositioned draft",
+            "no file/line position",
+            "already carries the verdict",
+            "same `head_sha`",
+            "different `head_sha`",
+            "gets a new summary",
         ):
             self.assertIn(marker, self.text)
 
