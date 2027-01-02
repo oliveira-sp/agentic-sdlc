@@ -16,7 +16,8 @@ The framework rests on four ideas:
   consistent and reproducible across sessions.
 - **Agents** — the `build`, `plan`, and `explore` agents (with a shipped
   `build` override for human-style implementation), plus a small set of
-  purpose-built read-only subagents for risky scans.
+  purpose-built read-only subagents for risky scans or fresh, independent
+  context (the `reviewer`).
 - **Human control** — approval checkpoints for commits and merges, with pushes
   restricted to the feature branch, backed by permission rules rather than
   convention.
@@ -33,6 +34,7 @@ what it does and when to trigger it:
 - `glab` — GitLab work through the `glab` CLI and its command/safety guidance.
 - `gitlab-notes` — note-writing rules for GitLab issues, work items, and merge requests (spines, voice, size-scaled rendering); descriptions belong to project/group templates.
 - `tdd` — red-green-refactor, plus integration tests.
+- `review` — review local changes, a branch, or a commit range through a fresh read-only `reviewer` subagent; reports numbered findings with an explicit verdict in the conversation and has no GitLab dependency.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
   question at a time (most-unblocking first).
@@ -53,7 +55,7 @@ with its own documentation here.
 ## Agents
 
 Most work uses the `build`, `plan`, and `explore` agents. The payload ships
-three agent definitions:
+four agent definitions:
 
 - `build` — overrides the built-in implementation agent to work like a human
   developer: TDD-preferred (loading the `tdd` skill for any testable change),
@@ -71,10 +73,22 @@ three agent definitions:
   commands, local git reads, and file inspection; secret flags and mutating
   `glab api` calls are denied outright, so write attempts fail closed
   instead of prompting from inside the subagent.
+- `reviewer` — reviews a supplied change set and reports evidence-backed
+  findings, launched by the `review` skill. Its permission set is deny-all by
+  default, opened only to read-only file inspection (`read`, `glob`, `grep`):
+  no edits, no shell, no GitLab, no subagents. Its prompt is self-contained and
+  owns the review criteria and report format, so it never loads the `review`
+  skill.
 
 Read-only subagents are the rule whenever the scope of a scan is broad or
 close to sensitive data. Write work is left to the primary agent under user
 confirmation.
+
+Agent-bound restrictions live in the agent Markdown frontmatter under
+`permissions:`, where constrained subagents start from a deny-all rule and open
+only the minimal surface they need. Machine-wide safety rules and host write
+allowances stay in the machine-local `opencode.jsonc` managed by chezmoi; there
+is no merged permissions JSON.
 
 ## Human Control
 
@@ -120,3 +134,11 @@ the tracker directly through `glab`, following the `glab` skill; `gitlab-notes` 
    creates or updates the merge request directly; force-push, default-branch
    push, merge, and approve stay denied, and review and merge happen in the
    GitLab UI.
+5. **Agent-bound permissions in agent frontmatter.** Restrictions that belong
+   to a specific subagent (such as the `reviewer`'s read-only allowlist) live
+   in `config/agents/<name>.md`; machine-wide safety and host write allowances
+   remain in chezmoi-managed `opencode.jsonc`, with no merged permissions JSON.
+6. **Review independent of GitLab.** The generic `review` skill covers local
+   targets and runs the review in a fresh `reviewer` subagent; a separate
+   `review-mr` adapter will reuse that method to post GitLab draft notes instead
+   of coupling generic review to merge requests.
