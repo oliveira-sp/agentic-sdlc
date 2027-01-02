@@ -329,6 +329,45 @@ class ReviewMrSkillTests(unittest.TestCase):
             self.assertIn(marker, self.text)
 
 
+class ReviewMrDocsTests(unittest.TestCase):
+    def test_readme_documents_review_mr_and_draft_note_boundary(self):
+        text = (CONFIG.parent / "README.md").read_text()
+        for marker in (
+            "`review-mr`",
+            "@review-mr",
+            "draft notes",
+            "never publishes",
+            "GitLab UI",
+        ):
+            self.assertIn(marker, text)
+
+    def test_config_readme_documents_review_mr_and_permission_surface(self):
+        text = (CONFIG / "README.md").read_text()
+        for marker in (
+            "`review-mr`",
+            "draft notes",
+            "list and create draft notes",
+            "publishing/submitting draft notes",
+            "merging or approving",
+            "denied",
+            "opencode.jsonc",
+            "chezmoi",
+            "agent frontmatter",
+        ):
+            self.assertIn(marker, text)
+
+    def test_framework_documents_review_mr_adapter_and_decision(self):
+        text = (CONFIG.parent / "docs" / "architecture" / "framework.md").read_text()
+        for marker in (
+            "`review-mr`",
+            "draft notes",
+            "reuses",
+            "GitLab UI",
+        ):
+            self.assertIn(marker, text)
+        self.assertNotIn("will reuse", text)
+
+
 class ReviewerAgentTests(unittest.TestCase):
     def setUp(self):
         self.path = CONFIG / "agents" / "reviewer.md"

@@ -35,6 +35,7 @@ what it does and when to trigger it:
 - `gitlab-notes` — note-writing rules for GitLab issues, work items, and merge requests (spines, voice, size-scaled rendering); descriptions belong to project/group templates.
 - `tdd` — red-green-refactor, plus integration tests.
 - `review` — review local changes, a branch, or a commit range through a fresh read-only `reviewer` subagent; reports numbered findings with an explicit verdict in the conversation and has no GitLab dependency.
+- `review-mr` — review a GitLab merge request using the `review` method and `reviewer` subagent, then post verified findings as draft notes (one summary plus inline diff notes at exact latest-version positions); duplicate drafts are skipped, publishing stays manual in the GitLab UI, and the flow never edits code or the work item.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
   question at a time (most-unblocking first).
@@ -110,7 +111,9 @@ the `build` agent commits through the `commit` skill's propose-and-confirm
 flow; the `git commit*` permission rule gates execution. The `work-item` skill
 pushes the feature branch and creates or updates the merge request directly,
 while force-push, default-branch push, merge, and approve stay denied. Review
-and merge happen in the GitLab UI.
+and merge happen in the GitLab UI. The `review-mr` skill creates only draft
+notes (a pending review); draft publish/submit, approve, merge, and thread
+resolution stay denied or manual in the GitLab UI.
 
 ## Per-repo configuration
 
@@ -139,6 +142,7 @@ the tracker directly through `glab`, following the `glab` skill; `gitlab-notes` 
    in `config/agents/<name>.md`; machine-wide safety and host write allowances
    remain in chezmoi-managed `opencode.jsonc`, with no merged permissions JSON.
 6. **Review independent of GitLab.** The generic `review` skill covers local
-   targets and runs the review in a fresh `reviewer` subagent; a separate
-   `review-mr` adapter will reuse that method to post GitLab draft notes instead
-   of coupling generic review to merge requests.
+   targets and runs the review in a fresh `reviewer` subagent; the separate
+   `review-mr` adapter reuses that method and reviewer to post GitLab draft
+   notes instead of coupling generic review to merge requests, keeping
+   publish/submit a human action in the GitLab UI.

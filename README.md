@@ -16,6 +16,7 @@ skill bundles instructions for one capability and the triggers that fire it:
 - `gitlab-notes` — writing rules for notes and comments on GitLab issues and MRs
 - `tdd` — red-green-refactor and integration-test workflows
 - `review` — review local changes, a branch, or a commit range through a read-only `reviewer` subagent
+- `review-mr` — review a GitLab merge request with the `review` method and post verified findings as draft notes for the user to edit and submit in the GitLab UI
 - `handoff` — compact a conversation into a handoff document
 - `grilling` — stress-test a plan or decision, one question at a time
 - `commit` — prepare a scoped Conventional Commit and confirm before committing
@@ -45,6 +46,8 @@ the findings against the diff, and reports numbered findings with an explicit
 verdict in the conversation. No GitLab or merge request is required, and the
 flow never edits, commits, or pushes.
 
+Review a GitLab merge request with `@review-mr <mr-ref>`: the host fetches the merge request, its linked issue, existing review threads, and CI status read-only from GitLab, delegates the review to the same fresh `reviewer` subagent, verifies every finding, and posts them as GitLab draft notes — one summary and inline diff notes at exact positions in the latest diff version. Duplicate drafts are skipped on re-run, and the flow never publishes: the user edits and submits the pending review in the GitLab UI.
+
 ### Human-controlled
 
 Commits and merges stay under human control. Commits go through the `commit`
@@ -52,7 +55,7 @@ skill's propose-confirm flow, including commits made by the `build` agent. The
 `work-item` skill pushes the feature branch and creates or updates the merge
 request directly. The machine-local `opencode.jsonc` (managed by chezmoi)
 denies destructive git operations, force-push, default-branch push, merge, and
-approve, and review and merge happen in the GitLab UI.
+approve, and review and merge happen in the GitLab UI. The `review-mr` skill only creates draft notes; publishing the pending review stays a human action in the GitLab UI.
 
 ## What's here
 
@@ -61,7 +64,7 @@ the global opencode config directory (`~/.config/opencode`).
 
 | Piece | Contents |
 |---|---|
-| **Skills** | `config/skills/` — `commit`, `glab`, `gitlab-notes`, `grilling`, `handoff`, `review`, `tdd`, `work-item` |
+| **Skills** | `config/skills/` — `commit`, `glab`, `gitlab-notes`, `grilling`, `handoff`, `review`, `review-mr`, `tdd`, `work-item` |
 | **Agents** | `config/agents/` — `build` (override: human-style implementation, `mode: all`), `commit` (message generation), `gitlab-context` (read-only GitLab context), `reviewer` (read-only code review) |
 | **Bin** | `config/bin/` — helper scripts (`gcommit`) |
 

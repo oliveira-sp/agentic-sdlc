@@ -22,6 +22,7 @@ The installed opencode configuration directory (`~/.config/opencode/`, or `$XDG_
 | `handoff` | Compacts the current conversation into a handoff document. |
 | `tdd` | Red-green-refactor and integration-test workflows. |
 | `review` | Reviews local changes, a branch, or a commit range (or specific paths) through a fresh read-only `reviewer` subagent and reports numbered, evidence-backed findings with an explicit verdict in the conversation; no GitLab dependency. |
+| `review-mr` | Reviews a GitLab merge request with the `review` method and `reviewer` subagent, then posts verified findings as GitLab draft notes (one summary plus inline diff notes at exact latest-version positions). Never publishes: the user edits and submits the pending review in the GitLab UI. Duplicate drafts are skipped on re-run. |
 | `work-item` | Delivers a GitLab work item end to end — fresh delivery, resume, or review follow-up on its merge request — by delegating implementation to a fresh `build` subagent. |
 
 ### Agents
@@ -53,6 +54,8 @@ Machine-wide safety rules and host write allowances are not part of agent frontm
 `opencode.jsonc` (model selection, permission rules, MCP servers) is not part of this directory: it is managed per machine with chezmoi, so personal and work setups can differ.
 
 The `work-item` skill requires permission rules in `opencode.jsonc` that allow non-force push of a feature branch and `glab mr create` / `glab mr update`, while keeping force-push, default-branch push, `glab mr merge*`, and `glab mr approve*` denied.
+
+The `review-mr` skill requires permission rules in `opencode.jsonc` that allow the host to list and create draft notes (read and write on the merge request Draft Notes API) and to read merge requests, issues, threads, and CI, while keeping publishing/submitting draft notes and merging or approving (`glab mr approve*`, `glab mr revoke*`, `glab mr merge*`) denied. Machine-local `opencode.jsonc` stays owned by chezmoi; the `reviewer` subagent's read-only permissions stay in its agent frontmatter.
 
 ### gcommit
 
