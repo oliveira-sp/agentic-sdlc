@@ -15,7 +15,7 @@ skill bundles instructions for one capability and the triggers that fire it:
 - `glab` — GitLab work through the `glab` CLI: issues, merge requests, pipelines
 - `gitlab-notes` — writing rules for notes and comments on GitLab issues and MRs
 - `tdd` — red-green-refactor and integration-test workflows
-- `review` — review local changes, a branch, or a commit range through a read-only `reviewer` subagent
+- `review` — review local changes, a branch, or a commit range through a read-only `reviewer` subagent that may run documented tests
 - `handoff` — compact a conversation into a handoff document
 - `grilling` — stress-test a plan or decision, one question at a time
 - `commit` — prepare a scoped Conventional Commit and confirm before committing
@@ -35,14 +35,16 @@ TDD-preferred, organized in logical units, with one small commit per unit
 instead of one big commit at the end. A small number of purpose-built
 subagents cover work that is risky-by-adjacency (scans of git, `$HOME`, or the
 issue tracker) or needs a fresh, independent context (the `reviewer`), and they
-are read-only.
+are read-only. The `reviewer` may run documented tests and linters, but never
+edits files, uses GitLab, or spawns subagents.
 
 Review any local change with `@review [target]` from an existing session: the
 host gathers a local brief, including any requirement or spec supplied for the
-task, delegates the review to a fresh read-only `reviewer` subagent, verifies
-the findings against the diff, and reports numbered findings with an explicit
-verdict in the conversation. No GitLab or merge request is required, and the
-flow never edits, commits, or pushes.
+task, delegates the review to a fresh read-only `reviewer` subagent (which may
+run documented tests and linters), verifies the findings against the diff, and
+reports numbered findings with an explicit verdict in the conversation. No
+GitLab or merge request is required, and the flow never edits, commits, or
+pushes.
 
 ### Human-controlled
 

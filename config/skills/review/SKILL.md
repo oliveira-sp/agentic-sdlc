@@ -38,13 +38,13 @@ When the user passed `-- <paths>`, restrict the diff to those paths. If the resu
 
 ## Assemble the brief
 
-The reviewer can inspect files read-only but cannot edit, use GitLab, or spawn subagents. Everything it needs must be in the prompt:
+The reviewer can read and search the checkout and run shell commands, but cannot edit, use GitLab, or spawn subagents. Everything it needs must be in the prompt:
 
 - **Target and scope**: the invocation, resolved target, repo root, branch, `HEAD`, base/range, paths filter, and the exact git commands used.
 - **Tree state**: full `git status --porcelain=v1 -uall` output.
 - **Change set**: changed files (`--name-status`), commits (`git log --oneline`), and the complete diff verbatim, including untracked paths and contents.
 - **Requirement/spec**: the supplied text verbatim, or `Requirement/spec: not supplied`.
-- **Repo conventions**: contents of existing `AGENTS.md`, `CONTEXT.md`, ADRs (for example under `docs/architecture/`, `docs/adr/`, or `adr/`), and documented test/lint commands (from `CONTEXT.md`, `AGENTS.md`, `CONTRIBUTING*`, `Makefile`, `package.json`, `pyproject.toml`, and similar). Include only files that actually exist, verbatim; never invent conventions. Do not run tests — the reviewer has no shell, and the flow must leave the working tree unchanged.
+- **Repo conventions**: contents of existing `AGENTS.md`, `CONTEXT.md`, ADRs (for example under `docs/architecture/`, `docs/adr/`, or `adr/`), and documented test/lint commands (from `CONTEXT.md`, `AGENTS.md`, `CONTRIBUTING*`, `Makefile`, `package.json`, `pyproject.toml`, and similar). Include only files that actually exist, verbatim; never invent conventions. List the concrete test/lint commands the reviewer may run.
 - **Scope limits**: review the supplied change set only; surrounding files may be read for context, but anything outside what is supplied and readable must be marked unverified.
 
 The reviewer owns the review criteria and report format.

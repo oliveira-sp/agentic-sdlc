@@ -2,6 +2,7 @@
 """Validate config payload frontmatter and review skill/agent contracts."""
 
 from pathlib import Path
+import fnmatch
 import re
 import unittest
 
@@ -155,6 +156,14 @@ class ReviewSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
+    def test_brief_includes_test_commands_and_does_not_forbid_running_tests(self):
+        self.assertIn("run shell commands", self.text)
+        self.assertIn("cannot edit, use GitLab, or spawn subagents", self.text)
+        self.assertIn("documented test/lint commands", self.text)
+        self.assertIn("concrete test/lint commands", self.text)
+        self.assertNotIn("Do not run tests", self.text)
+        self.assertNotIn("reviewer has no shell", self.text)
+
     def test_does_not_duplicate_reviewer_criteria_or_report_format(self):
         for duplicated in (
             "Understand first",
@@ -199,7 +208,7 @@ class ReviewerAgentTests(unittest.TestCase):
             {"action": "*", "resource": "*", "effect": "deny"},
         )
 
-    def test_allows_only_read_only_file_inspection(self):
+    def test_allows_file_inspection_and_shell(self):
         allowed = {
             (entry.get("action"), entry.get("resource"))
             for entry in self.permissions
@@ -211,9 +220,55 @@ class ReviewerAgentTests(unittest.TestCase):
                 ("read", "*"),
                 ("glob", "*"),
                 ("grep", "*"),
+                ("shell", "*"),
             },
         )
         self.assertNotIn("skill", {entry.get("action") for entry in self.permissions})
+
+    def test_denies_mutating_remote_destructive_and_sensitive_shell_commands(self):
+        deny_patterns = [
+            entry.get("resource")
+            for entry in self.permissions
+            if entry.get("action") == "shell" and entry.get("effect") == "deny"
+        ]
+        self.assertTrue(deny_patterns)
+        for command in (
+            "git push origin HEAD",
+            "git commit -m test",
+            "git reset --hard",
+            "git checkout -- .",
+            "git clean -fd",
+            "git add -- file",
+            "git rebase main",
+            "git merge main",
+            "git stash",
+            "rm -rf build",
+            "glab mr create",
+            "gh pr create",
+            "curl https://example.com",
+            "wget https://example.com",
+            "ssh host",
+            "scp file host:",
+            "rsync -a a b",
+            "sudo ls",
+            "make install",
+        ):
+            self.assertTrue(
+                any(fnmatch.fnmatchcase(command, pattern) for pattern in deny_patterns),
+                f"{command} is not denied",
+            )
+        for command in (
+            "python3 scripts/test-config-payload.py -v",
+            "make test",
+            "pytest -q",
+            "git status --short",
+            "git diff",
+            "git log -1 --oneline",
+        ):
+            self.assertFalse(
+                any(fnmatch.fnmatchcase(command, pattern) for pattern in deny_patterns),
+                f"{command} is unexpectedly denied",
+            )
 
     def test_is_self_contained_and_owns_review_criteria(self):
         for marker in (
@@ -267,6 +322,17 @@ class ReviewerAgentTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.body)
 
+    def test_runs_documented_tests_and_reports_the_results(self):
+        full_text = self.path.read_text()
+        for marker in (
+            "documented tests and linters",
+            "Report what you ran",
+            "mark tests you did not run as `Unverified`",
+        ):
+            self.assertIn(marker, self.body)
+        self.assertNotIn("no shell", full_text)
+        self.assertNotIn("cannot edit files, run commands", self.body)
+
     def test_owns_the_report_rules_and_format(self):
         for marker in (
             "plain English",
@@ -299,7 +365,8 @@ class ReviewerAgentTests(unittest.TestCase):
             for entry in self.permissions
             if entry.get("effect") == "deny"
         ]
-        self.assertEqual(denies, [("*", "*")])
+        self.assertEqual(denies[0], ("*", "*"))
+        self.assertTrue(all(action == "shell" for action, _ in denies[1:]))
 
 
 if __name__ == "__main__":

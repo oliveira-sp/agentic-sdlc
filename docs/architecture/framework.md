@@ -34,7 +34,7 @@ what it does and when to trigger it:
 - `glab` — GitLab work through the `glab` CLI and its command/safety guidance.
 - `gitlab-notes` — note-writing rules for GitLab issues, work items, and merge requests (spines, voice, size-scaled rendering); descriptions belong to project/group templates.
 - `tdd` — red-green-refactor, plus integration tests.
-- `review` — target-agnostic code review of local changes, a branch, or a commit range. The host session resolves the target and builds a self-contained brief from local git, any supplied requirement/spec, and repo conventions, delegates the review to a fresh read-only `reviewer` subagent, then verifies the findings against the actual diff and reports numbered findings with an explicit verdict in the conversation. The host-facing skill covers target resolution and delegation; the reviewer owns the review criteria and report format. It has no GitLab dependency and never edits, commits, or pushes.
+- `review` — target-agnostic code review of local changes, a branch, or a commit range. The host session resolves the target and builds a self-contained brief from local git, any supplied requirement/spec, and repo conventions, delegates the review to a fresh read-only `reviewer` subagent (which may run documented tests and linters), then verifies the findings against the actual diff and reports numbered findings with an explicit verdict in the conversation. The host-facing skill covers target resolution and delegation; the reviewer owns the review criteria and report format. It has no GitLab dependency and never edits, commits, or pushes.
 - `handoff` — compacts the current conversation into a handoff document.
 - `grilling` — stress-test a plan or decision with relentless questioning, one
   question at a time (most-unblocking first).
@@ -75,10 +75,11 @@ four agent definitions:
   instead of prompting from inside the subagent.
 - `reviewer` — reviews a supplied change set and reports evidence-backed
   findings, launched by the `review` skill. Its permission set is deny-all by
-  default, opened only to read-only file inspection (`read`, `glob`, `grep`):
-  no edits, no shell, no GitLab, no subagents. Its prompt is self-contained and
-  owns the review criteria and report format, so it never loads the `review`
-  skill.
+  default, opened only to read-only file inspection (`read`, `glob`, `grep`)
+  and shell for documented tests, linters, and safe inspection; mutating,
+  remote, destructive, and sensitive commands are denied after the shell
+  allow. No edits, GitLab, or subagents. Its prompt is self-contained and owns
+  the review criteria and report format, so it never loads the `review` skill.
 
 Read-only subagents are the rule whenever the scope of a scan is broad or
 close to sensitive data. Write work is left to the primary agent under user
@@ -135,7 +136,7 @@ the tracker directly through `glab`, following the `glab` skill; `gitlab-notes` 
    push, merge, and approve stay denied, and review and merge happen in the
    GitLab UI.
 5. **Agent-bound permissions in agent frontmatter.** Restrictions that belong
-   to a specific subagent (such as the `reviewer`'s read-only allowlist) live
+   to a specific subagent (such as the `reviewer`'s permission allowlist) live
    in `config/agents/<name>.md`; machine-wide safety and host write allowances
    remain in chezmoi-managed `opencode.jsonc`, with no merged permissions JSON.
 6. **Review independent of GitLab.** The generic `review` skill covers local
