@@ -186,6 +186,149 @@ class ReviewSkillTests(unittest.TestCase):
         self.assertIn("stop without launching the reviewer", self.text)
 
 
+class ReviewMrSkillTests(unittest.TestCase):
+    def setUp(self):
+        self.path = CONFIG / "skills" / "review-mr" / "SKILL.md"
+        self.assertTrue(
+            self.path.is_file(), "config/skills/review-mr/SKILL.md is missing"
+        )
+        self.text = self.path.read_text()
+        self.meta = parse_scalars(read_frontmatter(self.path))
+
+    def test_declares_review_mr_skill_with_discovery_description(self):
+        self.assertEqual(self.meta.get("name"), "review-mr")
+        self.assertTrue(self.meta.get("description"))
+        self.assertIn("@review-mr", self.text)
+
+    def test_supports_mr_reference_forms_and_stops_with_usage(self):
+        for marker in (
+            "<iid>",
+            "<group>/<project>!<iid>",
+            "GitLab merge request URL",
+            "current branch",
+            "Usage: @review-mr <iid | group/project!iid | GitLab URL>",
+            "stop with the usage line",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_loads_review_skill_and_reuses_reviewer_subagent(self):
+        for marker in (
+            "`review` skill",
+            "`reviewer`",
+            "subagent",
+            'agent: "reviewer"',
+            "do not duplicate them here",
+        ):
+            self.assertIn(marker, self.text)
+        for duplicated in (
+            "Understand first",
+            "Classify findings",
+            "What to look for",
+            "Anti-noise",
+            "Required report format",
+            "Findings: none",
+            "[blocking|non-blocking|question]",
+            "Verdict: <Ship.",
+        ):
+            self.assertNotIn(duplicated, self.text)
+
+    def test_fetches_mr_context_read_only_without_author_session(self):
+        for marker in (
+            "`glab` skill",
+            "`gitlab-context`",
+            "read-only",
+            "title",
+            "description",
+            "state",
+            "source and target branches",
+            "full diff",
+            "commits",
+            "linked or closing issue",
+            "acceptance criteria",
+            "comments",
+            "review threads",
+            "draft notes",
+            "CI status",
+            "author-session context",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_guards_stop_without_checkout_or_branch_switch(self):
+        for marker in (
+            "Merge request is open",
+            "closed or merged",
+            "Context and diff are readable",
+            "Source head is identifiable",
+            "cannot be identified",
+            "code checkout",
+            "branch switch",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_passes_change_set_verbatim_and_verifies_findings(self):
+        for marker in (
+            "full change set and context verbatim",
+            "Verify findings",
+            "Drop findings",
+            "correct wrong file/line",
+            "latest diff version",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_creates_only_draft_notes_through_the_draft_notes_api(self):
+        for marker in (
+            "One summary draft note",
+            "conclusion",
+            "evidence",
+            "what remains unverified",
+            "Inline diff draft notes",
+            "exact file and line position",
+            "`gitlab-notes` skill",
+            "Draft Notes API",
+            "no draft mode in `glab mr note`",
+            "POST /projects/:id/merge_requests/:iid/draft_notes",
+            "GET /projects/:id/merge_requests/:iid/draft_notes",
+            "why no subcommand fits",
+            "create published notes",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_never_publishes_or_mutates_the_merge_request(self):
+        for marker in (
+            "Never submit or publish",
+            "bulk-publish",
+            "approve or revoke",
+            "merge",
+            "resolve threads",
+            "push",
+            "edit code",
+            "delete existing notes",
+            "GitLab UI",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_skips_duplicate_drafts_on_rerun(self):
+        for marker in (
+            "list existing draft notes",
+            "Duplicates",
+            "skip creating it",
+            "already drafted",
+        ):
+            self.assertIn(marker, self.text)
+
+    def test_documents_the_required_permission_surface(self):
+        for marker in (
+            "list and create draft notes",
+            "publishing/submitting draft notes",
+            "merging or approving",
+            "denied",
+            "opencode.jsonc",
+            "chezmoi",
+            "agent frontmatter",
+        ):
+            self.assertIn(marker, self.text)
+
+
 class ReviewerAgentTests(unittest.TestCase):
     def setUp(self):
         self.path = CONFIG / "agents" / "reviewer.md"
