@@ -46,7 +46,7 @@ the findings against the diff, and reports numbered findings with an explicit
 verdict in the conversation. No GitLab or merge request is required, and the
 flow never edits, commits, or pushes.
 
-Review a GitLab merge request with `@review-mr <mr-ref>`: the host fetches the merge request, its linked issue, existing review threads, and CI status read-only from GitLab, delegates the review to the same fresh `reviewer` subagent, verifies every finding, and posts them as GitLab draft notes — one summary and inline diff notes at exact positions in the latest diff version. Duplicate drafts are skipped on re-run, and the flow never publishes: the user edits and submits the pending review in the GitLab UI.
+Review a GitLab merge request with `@review-mr <mr-ref>`: the host fetches the merge request, its linked issue, existing review threads, and CI status read-only from GitLab, delegates the review to the same fresh `reviewer` subagent, verifies every finding, and posts them as GitLab draft notes with `glab mr note draft` — one summary and inline diff notes at exact positions in the latest diff version. Duplicate drafts are skipped on re-run, and the flow never publishes: the user edits and submits the pending review in the GitLab UI.
 
 ### Human-controlled
 

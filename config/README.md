@@ -55,7 +55,7 @@ Machine-wide safety rules and host write allowances are not part of agent frontm
 
 The `work-item` skill requires permission rules in `opencode.jsonc` that allow non-force push of a feature branch and `glab mr create` / `glab mr update`, while keeping force-push, default-branch push, `glab mr merge*`, and `glab mr approve*` denied.
 
-The `review-mr` skill requires permission rules in `opencode.jsonc` that allow the host to list and create draft notes (read and write on the merge request Draft Notes API) and to read merge requests, issues, threads, and CI, while keeping publishing/submitting draft notes and merging or approving (`glab mr approve*`, `glab mr revoke*`, `glab mr merge*`) denied. Machine-local `opencode.jsonc` stays owned by chezmoi; the `reviewer` subagent's read-only permissions stay in its agent frontmatter.
+The `review-mr` skill requires permission rules in `opencode.jsonc` that allow the host to list and create draft notes (`glab mr note draft list*` and `glab mr note draft create*`) and to read merge requests, issues, threads, and CI, while keeping publishing or editing draft notes and published comments (`glab mr note draft publish*`, `glab mr note create*`) and merging or approving (`glab mr approve*`, `glab mr revoke*`, `glab mr merge*`) denied. Machine-local `opencode.jsonc` stays owned by chezmoi; the `reviewer` subagent's read-only permissions stay in its agent frontmatter.
 
 ### gcommit
 

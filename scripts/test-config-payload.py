@@ -287,7 +287,7 @@ class ReviewMrSkillTests(unittest.TestCase):
         ):
             self.assertIn(marker, self.text)
 
-    def test_creates_only_draft_notes_through_the_draft_notes_api(self):
+    def test_creates_only_draft_notes_with_native_glab_commands(self):
         for marker in (
             "One summary draft note",
             "conclusion",
@@ -296,19 +296,34 @@ class ReviewMrSkillTests(unittest.TestCase):
             "Inline diff draft notes",
             "exact file and line position",
             "`gitlab-notes` skill",
-            "Draft Notes API",
-            "no draft mode in `glab mr note`",
-            "POST /projects/:id/merge_requests/:iid/draft_notes",
-            "GET /projects/:id/merge_requests/:iid/draft_notes",
-            "why no subcommand fits",
-            "create published notes",
+            "glab mr note draft list <iid> --output json",
+            "glab mr note draft create <iid> --message <body>",
+            "glab mr note draft create <iid> --file <path> --line <line-or-range> --message <body>",
+            "--old-line <line>",
+            "latest merge request diff version",
+            "`--line` and `--old-line` cannot be combined",
+            "never create published notes",
+            "glab mr note create",
         ):
             self.assertIn(marker, self.text)
+        for stale in (
+            "Draft Notes API",
+            "no draft mode in `glab mr note`",
+            "draft_notes",
+            "`position_type: \"text\"`",
+            "`new_path`/`new_line`",
+            "`old_path`/`old_line`",
+            "This is the only `glab api` POST",
+            "glab api --help",
+        ):
+            self.assertNotIn(stale, self.text)
 
     def test_never_publishes_or_mutates_the_merge_request(self):
         for marker in (
             "Never submit or publish",
+            "glab mr note draft publish",
             "bulk-publish",
+            "glab mr note create",
             "approve or revoke",
             "merge",
             "resolve threads",
@@ -330,15 +345,20 @@ class ReviewMrSkillTests(unittest.TestCase):
 
     def test_documents_the_required_permission_surface(self):
         for marker in (
-            "list and create draft notes",
-            "publishing/submitting draft notes",
-            "merging or approving",
+            "`glab mr note draft list*`",
+            "`glab mr note draft create*`",
+            "`glab mr note draft publish*`",
+            "`glab mr note create*`",
+            "`glab mr approve*`",
+            "`glab mr revoke*`",
+            "`glab mr merge*`",
             "denied",
             "opencode.jsonc",
             "chezmoi",
             "agent frontmatter",
         ):
             self.assertIn(marker, self.text)
+        self.assertNotIn("Draft Notes API", self.text)
 
 
 class ReviewMrDocsTests(unittest.TestCase):
@@ -348,25 +368,32 @@ class ReviewMrDocsTests(unittest.TestCase):
             "`review-mr`",
             "@review-mr",
             "draft notes",
+            "`glab mr note draft`",
             "never publishes",
             "GitLab UI",
         ):
             self.assertIn(marker, text)
+        self.assertNotIn("Draft Notes API", text)
 
     def test_config_readme_documents_review_mr_and_permission_surface(self):
         text = (CONFIG / "README.md").read_text()
         for marker in (
             "`review-mr`",
             "draft notes",
-            "list and create draft notes",
-            "publishing/submitting draft notes",
-            "merging or approving",
+            "`glab mr note draft list*`",
+            "`glab mr note draft create*`",
+            "`glab mr note draft publish*`",
+            "`glab mr note create*`",
+            "`glab mr approve*`",
+            "`glab mr revoke*`",
+            "`glab mr merge*`",
             "denied",
             "opencode.jsonc",
             "chezmoi",
             "agent frontmatter",
         ):
             self.assertIn(marker, text)
+        self.assertNotIn("Draft Notes API", text)
 
     def test_framework_documents_review_mr_adapter_and_decision(self):
         text = (CONFIG.parent / "docs" / "architecture" / "framework.md").read_text()
