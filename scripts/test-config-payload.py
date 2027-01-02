@@ -232,10 +232,9 @@ class ReviewMrSkillTests(unittest.TestCase):
         ):
             self.assertNotIn(duplicated, self.text)
 
-    def test_fetches_mr_context_read_only_without_author_session(self):
+    def test_fetches_mr_context_read_only_directly_with_glab(self):
         for marker in (
             "`glab` skill",
-            "`gitlab-context`",
             "read-only",
             "title",
             "description",
@@ -250,8 +249,21 @@ class ReviewMrSkillTests(unittest.TestCase):
             "draft notes",
             "CI status",
             "author-session context",
+            "glab mr view <iid> --output json",
+            "glab mr diff <iid> --raw",
+            "`glab api` GET `projects/:id/merge_requests/:iid/commits`",
+            "plain GET",
+            "state the endpoint and why no subcommand fits",
+            "never use the local checkout's `git log`",
+            "glab issue view <n> --comments",
+            "glab mr note list <iid> --output json",
+            "glab mr note draft list <iid> --output json",
+            "Never delegate merge request fetches to `gitlab-context`",
+            "wrong commit list",
         ):
             self.assertIn(marker, self.text)
+        self.assertNotIn("delegate the read-only fetch", self.text)
+        self.assertNotIn("use local git history", self.text)
 
     def test_guards_stop_without_checkout_or_branch_switch(self):
         for marker in (

@@ -32,15 +32,15 @@ Load and follow the `review` skill for the review method: assembling the brief, 
 
 ## Fetch context (read-only)
 
-Load and follow the `glab` skill before running any `glab` command. Fetch everything before creating anything: read directly with `glab` or delegate the read-only fetch to the `gitlab-context` subagent. Never use author-session context or the author's local checkout as review input, and never create, edit, publish, or delete anything while fetching.
+Load and follow the `glab` skill before running any `glab` command. Fetch everything before creating anything, directly with these read-only `glab` commands. Never delegate merge request fetches to `gitlab-context`: its merge request commit lookup can read local `git log` and return the wrong commit list when the checkout is on another branch. Never use author-session context or the author's local checkout as review input, and never create, edit, publish, or delete anything while fetching.
 
-Fetch and keep verbatim:
+Fetch with these commands and keep the results verbatim:
 
-- **Merge request**: title, description, state, source and target branches, URL, IID, and the latest diff version's diff refs (`base_sha`, `start_sha`, `head_sha`).
-- **Change set**: the full diff against the target branch from GitLab, the commits, and the changed files. No code checkout is required.
-- **Requirement/spec**: the linked or closing issue (from the merge request description, such as `Closes #<n>`), including its title, description, acceptance criteria, and human comments. Include every linked issue; when none is linked, record `Requirement/spec: not supplied`.
-- **Existing review state**: every existing review thread and note with file/line position, author, resolved state, and body, plus every existing draft note from the Draft Notes API, so duplicates can be avoided.
-- **CI status**: the latest pipeline status for the merge request head.
+- **Merge request**: `glab mr view <iid> --output json` for title, description, state, source and target branches, URL, IID, the latest diff version's `diff_refs` (`base_sha`, `start_sha`, `head_sha`), and pipeline metadata.
+- **Change set**: `glab mr diff <iid> --raw` for the full diff against the target branch and the changed files, plus commits with `glab api` GET `projects/:id/merge_requests/:iid/commits` — a plain GET; state the endpoint and why no subcommand fits (glab has no `glab mr commits`), and never use the local checkout's `git log` for merge request commits. No code checkout is required.
+- **Requirement/spec**: the linked or closing issue (from the merge request description, such as `Closes #<n>`) with `glab issue view <n> --comments`, including its title, description, acceptance criteria, and human comments. Include every linked issue; when none is linked, record `Requirement/spec: not supplied`.
+- **Existing review state**: every existing review thread and note with `glab mr note list <iid> --output json` (file/line position, author, resolved state, and body), plus every existing draft note with `glab mr note draft list <iid> --output json`, so duplicates can be avoided.
+- **CI status**: the latest pipeline status for the merge request head from the merge request's pipeline metadata (or its pipeline ID), never the current branch's pipeline.
 - **Repo conventions**: when the current checkout contains the repository, include the existing `AGENTS.md`, `CONTEXT.md`, ADRs, and documented test/lint commands as the `review` skill does; never check out or switch branches to get them. When they are unavailable, say so in the brief.
 
 ## Guards
